@@ -127,7 +127,8 @@ function JoinPage() {
     setAppStatus("idle");
     if (list.length === 0) { setError(`We couldn't find "${alternatives[0] ?? ""}" on this project's list. Try again or type your name as your supervisor registered it.`); return; }
     setError(null);
-    if (list.length === 1) { setWorker(list[0]!); setStep("email"); }
+    const onlyMatch = list[0];
+    if (list.length === 1 && onlyMatch) { setWorker(onlyMatch); setStep("email"); }
     else { setMatches(list); setStep("pick"); }
   }
 

@@ -1,4 +1,6 @@
 # KARYA roadmap
+- [x] Multilingual voice assistant: reusable browser speech service, guided field capture, spoken review, explicit confirmation, safe fallbacks and tests
+- [ ] Real-device microphone/voice checks on mobile Safari and Android browsers (requires physical devices; automated browser recognition was mocked)
 - [x] Worker daily experience: private project summaries, attendance/voice review, earnings, receipts, notifications and safe retries
 - [x] Complete project creation: four-step form, validated roster, atomic save, project wages/roles, idempotency and invitation management
 - [ ] Project confirmation email (blocked by missing sender domain)
