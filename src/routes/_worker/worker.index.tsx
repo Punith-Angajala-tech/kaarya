@@ -1,54 +1,16 @@
-import { createFileRoute, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { MapPin } from "lucide-react";
-import { myWorkerQuery } from "@/lib/worker-queries";
-import { EmptyState, ErrorState, GlassCard, LoadingSkeleton } from "@/components/karya/glass";
-
-export const Route = createFileRoute("/_worker/worker/")({
-  head: () => ({
-    meta: [
-      { title: "My work — KARYA" },
-      { name: "description", content: "Your projects on KARYA." },
-      { property: "og:title", content: "My work — KARYA" },
-      { property: "og:description", content: "Your projects on KARYA." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(myWorkerQuery()),
-  pendingComponent: () => <LoadingSkeleton />,
-  errorComponent: WErr,
-  component: WorkerHome,
-});
-
-function WErr({ error, reset }: ErrorComponentProps) {
-  const router = useRouter();
-  return <ErrorState message={error instanceof Error ? error.message : "Could not load."} onRetry={() => { router.invalidate(); reset(); }} />;
-}
-
+import { Mic, ClipboardCheck } from "lucide-react";
+import { workerWorkspaceQuery, workerHistoryQuery } from "@/lib/worker-queries";
+import { workspaceHead } from "@/lib/karya";
+import { useWorkerLanguage } from "@/components/karya/worker-context";
+import { WorkerHistory, WorkerMoneySummary, WorkerProjectDetails, WorkerRefresh, WorkerUpdates } from "@/components/karya/worker-records";
+import { Blank, PageHeading, Pager, QuerySection, Section, WorkspaceError } from "@/components/karya/workspace";
+import { LoadingSkeleton } from "@/components/karya/glass";
+import { Button } from "@/components/ui/button";
+export const Route = createFileRoute("/_worker/worker/")({head: () => workspaceHead("My work", "Your KARYA projects, agreed work conditions, confirmed earnings and work updates."), loader: ({context}) => Promise.all([context.queryClient.ensureQueryData(workerWorkspaceQuery()), context.queryClient.ensureQueryData(workerHistoryQuery("receipt")), context.queryClient.ensureQueryData(workerHistoryQuery("notification"))]), pendingComponent: LoadingSkeleton, errorComponent: WorkspaceError, component: WorkerHome});
 function WorkerHome() {
-  const { data } = useSuspenseQuery(myWorkerQuery());
-  const name = data[0]?.full_name ?? "";
-  const projects = data.flatMap((w) => w.project_workers.flatMap((pw) => (pw.projects ? [pw.projects] : [])));
-  return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-3xl font-extrabold">Hello{name ? `, ${name}` : ""}</h1>
-        <p className="text-muted-foreground">Every effort deserves recognition.</p>
-      </div>
-      <h2 className="text-xl font-bold">My projects</h2>
-      {projects.length === 0 ? (
-        <EmptyState title="No projects yet" body="Your supervisor hasn't assigned you to a project." />
-      ) : (
-        <ul className="grid gap-3">
-          {projects.map((p) => (
-            <GlassCard key={p.id} className="p-4">
-              <p className="font-display text-lg font-bold">{p.name}</p>
-              {p.location && <p className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="h-3.5 w-3.5" aria-hidden="true" /> {p.location}</p>}
-            </GlassCard>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
+ const {t} = useWorkerLanguage(); const [page, setPage] = useState(0); const {data} = useSuspenseQuery(workerWorkspaceQuery(page));
+ return <div className="space-y-6"><PageHeading title={`${t.hello}${data.workers[0]?.full_name ? `, ${data.workers[0].full_name}` : ""}`} action={<WorkerRefresh/>}/><div className="grid gap-3"><Button asChild className="min-h-14 whitespace-normal text-base"><Link to="/worker/attendance"><ClipboardCheck className="shrink-0"/>{t.report}</Link></Button><Button asChild variant="outline" className="min-h-14 whitespace-normal text-base"><Link to="/worker/attendance"><Mic className="shrink-0"/>{t.voice}</Link></Button></div><WorkerMoneySummary/><Section title={t.projects}>{data.projects.length ? <div className="grid gap-3">{data.projects.map(p => <WorkerProjectDetails key={`${p.project_id}:${p.worker_id}`} p={p}/>)}</div> : <Blank>No assigned projects.</Blank>}{data.project_count > 20 && <Pager page={page} count={data.project_count} onChange={setPage}/>}</Section><QuerySection><WorkerUpdates/></QuerySection><Section title={t.receipts}><QuerySection><WorkerHistory kind="receipt" compact/></QuerySection></Section></div>;
 }

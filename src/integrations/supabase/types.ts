@@ -357,6 +357,7 @@ export type Database = {
           earned_wages: number
           hours: number
           id: string
+          overtime_hours: number | null
           project_id: string
           supervisor_confirmed_at: string
           supervisor_id: string
@@ -371,6 +372,7 @@ export type Database = {
           earned_wages: number
           hours: number
           id?: string
+          overtime_hours?: number | null
           project_id: string
           supervisor_confirmed_at: string
           supervisor_id: string
@@ -385,6 +387,7 @@ export type Database = {
           earned_wages?: number
           hours?: number
           id?: string
+          overtime_hours?: number | null
           project_id?: string
           supervisor_confirmed_at?: string
           supervisor_id?: string
@@ -430,8 +433,10 @@ export type Database = {
           created_at: string
           hours: number
           id: string
+          overtime_hours: number
           project_id: string
           source: string
+          submission_id: string | null
           supervisor_id: string
           tasks: string
           work_date: string
@@ -442,8 +447,10 @@ export type Database = {
           created_at?: string
           hours: number
           id?: string
+          overtime_hours?: number
           project_id: string
           source: string
+          submission_id?: string | null
           supervisor_id: string
           tasks?: string
           work_date: string
@@ -454,8 +461,10 @@ export type Database = {
           created_at?: string
           hours?: number
           id?: string
+          overtime_hours?: number
           project_id?: string
           source?: string
+          submission_id?: string | null
           supervisor_id?: string
           tasks?: string
           work_date?: string
@@ -570,11 +579,13 @@ export type Database = {
           supervisor_attendance: string | null
           supervisor_hours: number | null
           supervisor_id: string | null
+          supervisor_overtime: number | null
           supervisor_tasks: string | null
           work_date: string | null
           worker_attendance: string | null
           worker_hours: number | null
           worker_id: string | null
+          worker_overtime: number | null
           worker_tasks: string | null
         }
         Relationships: []
@@ -626,7 +637,25 @@ export type Database = {
         }
         Returns: Json
       }
+      submit_worker_report: {
+        Args: {
+          _attendance: string
+          _hours: number
+          _overtime: number
+          _project_id: string
+          _submission_id: string
+          _tasks: string
+          _work_date: string
+          _worker_id: string
+        }
+        Returns: Json
+      }
       supervisor_totals: { Args: never; Returns: Json }
+      worker_history: {
+        Args: { _kind?: string; _page?: number }
+        Returns: Json
+      }
+      worker_workspace: { Args: { _page?: number }; Returns: Json }
     }
     Enums: {
       app_role: "supervisor" | "worker"

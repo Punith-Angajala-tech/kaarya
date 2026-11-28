@@ -48,3 +48,4 @@ use the editor.
 - Theme selection uses a shared event-synchronized hook so sidebar and settings stay consistent without reloads.
 - Assignment INSERT checks use a narrow security-definer project-ownership helper to avoid recursive project/assignment SELECT policies while preserving owner isolation.
 - Complete project creation uses a security-invoker transactional RPC with shared client/server schemas, owner-scoped idempotency and hash-only invitations; assignment wages/roles are snapshots to avoid rewriting prior projects.
+- Worker project/history reads use explicit authenticated security-definer DTO RPCs scoped by workers.user_id; raw project SELECT stays supervisor-only so budgets cannot leak. Worker reporting RPC validates ownership and exact hours with immutable idempotent saves; local drafts are account-scoped.

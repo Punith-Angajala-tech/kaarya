@@ -241,3 +241,17 @@ export const workStatusQuery = (f:RecordFilters) => queryOptions({queryKey:["wor
  if(ps.error || ws.error) throw new Error(friendlyError(ps.error ?? ws.error));
  return {rows:data.map(r=>({...r,project_name:ps.data.find(p=>p.id===r.project_id)?.name ?? "Project",worker_name:ws.data.find(w=>w.id===r.worker_id)?.full_name ?? "Worker"})),count:count ?? 0};
 }});
+
+export const workerReportSchema = z.object({
+  submission_id: z.string().uuid(), worker_id: z.string().uuid(), project_id: z.string().uuid(),
+  work_date: z.string().date("Choose a valid work date"),
+  attendance: z.enum(["present", "half_day", "absent"]),
+  hours: requiredNumber("Working hours", 0, 24).refine(v => Math.abs(v * 100 - Math.round(v * 100)) < 0.000001, "Use up to two decimal places"),
+  overtime_hours: requiredNumber("Overtime hours", 0, 24).refine(v => Math.abs(v * 100 - Math.round(v * 100)) < 0.000001, "Use up to two decimal places"),
+  tasks: z.string().max(2000, "Task details must be no more than 2000 characters"),
+}).superRefine((v, ctx) => {
+  if (v.overtime_hours > v.hours) ctx.addIssue({code: "custom", path: ["overtime_hours"], message: "Overtime cannot exceed total working hours"});
+  if (v.attendance === "absent" && (v.hours !== 0 || v.overtime_hours !== 0)) ctx.addIssue({code: "custom", path: ["hours"], message: "An absent day must have zero work and overtime hours"});
+  if (v.attendance !== "absent" && v.hours === 0) ctx.addIssue({code: "custom", path: ["hours"], message: "Enter the hours you worked"});
+  if (v.attendance !== "absent" && !v.tasks.trim()) ctx.addIssue({code: "custom", path: ["tasks"], message: "Describe the work you completed"});
+});

@@ -1,14 +1,16 @@
 # KARYA roadmap
+- [x] Worker daily experience: private project summaries, attendance/voice review, earnings, receipts, notifications and safe retries
 - [x] Complete project creation: four-step form, validated roster, atomic save, project wages/roles, idempotency and invitation management
 - [ ] Project confirmation email (blocked by missing sender domain)
 - [x] Supervisor email-code sign-in, dashboard, projects, worker registration, project assignment
 - [x] Project invitations (hashed, 7-day expiry, revoke) and worker join flow: invite → spoken/typed name → roster match → registered email → code
 - [x] Worker home and profile
 - [ ] Email domain + code-only email templates (waits on user setting up a sender domain)
-- [ ] Daily attendance/work reports from both sides (voice + tap, 4 languages)
+- [x] Worker attendance/work reports: voice review + typed input, 4 languages, offline drafts and safe retry
+- [ ] Supervisor daily work reporting and two-party clarification/confirmation
 - [ ] Reconciliation of differences and shared work receipts
 - [x] Supervisor financial records, wage payment entry against confirmed receipts, and read-only history
 - [x] Design system: midnight/mint glass theme, light theme toggle, status pill, mobile bottom nav + collapsible desktop sidebar
 - [x] History, Financial Analytics, Notifications, Settings pages
-- [ ] Voice assistant + waveform (with worker reporting)
+- [x] Worker voice reporting with waveform, reviewed speech and typed fallback
 - [x] Supervisor workspace: persisted financial summaries, ongoing projects, project record views, filtered history/workers, analytics, notifications and settings

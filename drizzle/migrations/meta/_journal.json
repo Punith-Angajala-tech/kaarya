@@ -64,6 +64,20 @@
       "when": 1795853149687,
       "tag": "0008_replace_project_invitation",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795853654583,
+      "tag": "0009_worker_daily_experience",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795853885227,
+      "tag": "0010_preserve_exact_worker_hours",
+      "breakpoints": true
     }
   ]
 }

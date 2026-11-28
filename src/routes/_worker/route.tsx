@@ -1,11 +1,15 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Home, LogOut, User } from "lucide-react";
+import { CalendarCheck, Home, LogOut, Mic, User, Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { KaryaWordmark } from "@/components/karya/logo";
 import { DynamicIsland } from "@/components/karya/dynamic-island";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { workerWorkspaceQuery } from "@/lib/worker-queries";
+import { WorkerLanguageProvider, WorkerLanguageSelect, useWorkerLanguage } from "@/components/karya/worker-context";
+import { WorkspaceError } from "@/components/karya/workspace";
+import { LoadingSkeleton } from "@/components/karya/glass";
 
 export const Route = createFileRoute("/_worker")({
   ssr: false,
@@ -17,15 +21,23 @@ export const Route = createFileRoute("/_worker")({
     if (!set.has("worker")) throw redirect({ to: set.has("supervisor") ? "/dashboard" : "/join" });
     return { user: data.user };
   },
+  loader: ({context}) => context.queryClient.ensureQueryData(workerWorkspaceQuery()),
+  pendingComponent: LoadingSkeleton,
+  errorComponent: WorkspaceError,
   component: WorkerLayout,
 });
 
 const NAV = [
-  { to: "/worker", label: "Home", icon: Home },
-  { to: "/worker/profile", label: "Profile", icon: User },
+  { to: "/worker", label: "home", icon: Home },
+  { to: "/worker/attendance", label: "attendance", icon: CalendarCheck },
+  { to: "/worker/earnings", label: "earnings", icon: Wallet },
+  { to: "/worker/profile", label: "profile", icon: User },
 ] as const;
 
-function WorkerLayout() {
+function WorkerLayout() { return <WorkerLanguageProvider><WorkerShell/></WorkerLanguageProvider>; }
+
+function WorkerShell() {
+  const {t} = useWorkerLanguage();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -43,19 +55,20 @@ function WorkerLayout() {
       <header className="pt-safe">
         <div className="mx-auto grid max-w-2xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 pb-2 pt-6">
           <KaryaWordmark />
-          <Button variant="ghost" className="min-h-11" onClick={signOut}><LogOut /> Sign out</Button>
+          <Button variant="ghost" className="min-h-11" onClick={signOut}><LogOut /> {t.signOut}</Button>
         </div>
       </header>
+      <div className="mx-auto grid max-w-2xl grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 py-3"><WorkerLanguageSelect/><Button asChild variant="outline" className="min-h-11"><Link to="/worker/attendance" aria-label={t.voice}><Mic/></Link></Button></div>
       <main className="mx-auto max-w-2xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-2">
         <Outlet />
       </main>
       <nav aria-label="Main" className="glass fixed inset-x-3 bottom-3 z-30 mx-auto max-w-md rounded-3xl pb-safe">
-        <ul className="grid grid-cols-2">
+        <ul className="grid grid-cols-4">
           {NAV.map((n) => (
             <li key={n.to}>
               <Link to={n.to} aria-current={pathname === n.to ? "page" : undefined}
                 className={cn("flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium", pathname === n.to ? "text-primary" : "text-muted-foreground")}>
-                <n.icon className="h-5 w-5" aria-hidden="true" />{n.label}
+                <n.icon className="h-5 w-5" aria-hidden="true" /><span className="max-w-full break-words px-0.5 text-center text-[10px] sm:text-xs">{t[n.label]}</span>
               </Link>
             </li>
           ))}

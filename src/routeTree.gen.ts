@@ -23,6 +23,8 @@ import { Route as AuthenticatedWorkersRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedProjectsIndexRouteImport } from './routes/_authenticated/projects.index'
 import { Route as AuthenticatedProjectsProjectIdRouteImport } from './routes/_authenticated/projects.$projectId'
 import { Route as WorkerWorkerIndexRouteImport } from './routes/_worker/worker.index'
+import { Route as WorkerWorkerAttendanceRouteImport } from './routes/_worker/worker.attendance'
+import { Route as WorkerWorkerEarningsRouteImport } from './routes/_worker/worker.earnings'
 import { Route as WorkerWorkerProfileRouteImport } from './routes/_worker/worker.profile'
 
 const IndexRoute = IndexRouteImport.update({
@@ -96,6 +98,16 @@ const WorkerWorkerIndexRoute = WorkerWorkerIndexRouteImport.update({
   path: '/worker/',
   getParentRoute: () => WorkerRouteRoute,
 } as any)
+const WorkerWorkerAttendanceRoute = WorkerWorkerAttendanceRouteImport.update({
+  id: '/worker/attendance',
+  path: '/worker/attendance',
+  getParentRoute: () => WorkerRouteRoute,
+} as any)
+const WorkerWorkerEarningsRoute = WorkerWorkerEarningsRouteImport.update({
+  id: '/worker/earnings',
+  path: '/worker/earnings',
+  getParentRoute: () => WorkerRouteRoute,
+} as any)
 const WorkerWorkerProfileRoute = WorkerWorkerProfileRouteImport.update({
   id: '/worker/profile',
   path: '/worker/profile',
@@ -113,6 +125,8 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/workers': typeof AuthenticatedWorkersRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
+  '/worker/attendance': typeof WorkerWorkerAttendanceRoute
+  '/worker/earnings': typeof WorkerWorkerEarningsRoute
   '/worker/profile': typeof WorkerWorkerProfileRoute
   '/projects/': typeof AuthenticatedProjectsIndexRoute
   '/worker/': typeof WorkerWorkerIndexRoute
@@ -128,6 +142,8 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/workers': typeof AuthenticatedWorkersRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
+  '/worker/attendance': typeof WorkerWorkerAttendanceRoute
+  '/worker/earnings': typeof WorkerWorkerEarningsRoute
   '/worker/profile': typeof WorkerWorkerProfileRoute
   '/projects': typeof AuthenticatedProjectsIndexRoute
   '/worker': typeof WorkerWorkerIndexRoute
@@ -146,6 +162,8 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/workers': typeof AuthenticatedWorkersRoute
   '/_authenticated/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
+  '/_worker/worker/attendance': typeof WorkerWorkerAttendanceRoute
+  '/_worker/worker/earnings': typeof WorkerWorkerEarningsRoute
   '/_worker/worker/profile': typeof WorkerWorkerProfileRoute
   '/_authenticated/projects/': typeof AuthenticatedProjectsIndexRoute
   '/_worker/worker/': typeof WorkerWorkerIndexRoute
@@ -163,6 +181,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/workers'
     | '/projects/$projectId'
+    | '/worker/attendance'
+    | '/worker/earnings'
     | '/worker/profile'
     | '/projects/'
     | '/worker/'
@@ -178,6 +198,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/workers'
     | '/projects/$projectId'
+    | '/worker/attendance'
+    | '/worker/earnings'
     | '/worker/profile'
     | '/projects'
     | '/worker'
@@ -195,6 +217,8 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/workers'
     | '/_authenticated/projects/$projectId'
+    | '/_worker/worker/attendance'
+    | '/_worker/worker/earnings'
     | '/_worker/worker/profile'
     | '/_authenticated/projects/'
     | '/_worker/worker/'
@@ -308,6 +332,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkerWorkerIndexRouteImport
       parentRoute: typeof WorkerRouteRoute
     }
+    '/_worker/worker/attendance': {
+      id: '/_worker/worker/attendance'
+      path: '/worker/attendance'
+      fullPath: '/worker/attendance'
+      preLoaderRoute: typeof WorkerWorkerAttendanceRouteImport
+      parentRoute: typeof WorkerRouteRoute
+    }
+    '/_worker/worker/earnings': {
+      id: '/_worker/worker/earnings'
+      path: '/worker/earnings'
+      fullPath: '/worker/earnings'
+      preLoaderRoute: typeof WorkerWorkerEarningsRouteImport
+      parentRoute: typeof WorkerRouteRoute
+    }
     '/_worker/worker/profile': {
       id: '/_worker/worker/profile'
       path: '/worker/profile'
@@ -344,11 +382,15 @@ const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 interface WorkerRouteRouteChildren {
+  WorkerWorkerAttendanceRoute: typeof WorkerWorkerAttendanceRoute
+  WorkerWorkerEarningsRoute: typeof WorkerWorkerEarningsRoute
   WorkerWorkerProfileRoute: typeof WorkerWorkerProfileRoute
   WorkerWorkerIndexRoute: typeof WorkerWorkerIndexRoute
 }
 
 const WorkerRouteRouteChildren: WorkerRouteRouteChildren = {
+  WorkerWorkerAttendanceRoute: WorkerWorkerAttendanceRoute,
+  WorkerWorkerEarningsRoute: WorkerWorkerEarningsRoute,
   WorkerWorkerProfileRoute: WorkerWorkerProfileRoute,
   WorkerWorkerIndexRoute: WorkerWorkerIndexRoute,
 }

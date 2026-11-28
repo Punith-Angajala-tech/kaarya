@@ -1,8 +1,9 @@
 import { createFileRoute, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { myWorkerQuery } from "@/lib/worker-queries";
-import { formatINR, LANGUAGES } from "@/lib/karya";
+import { LANGUAGES } from "@/lib/karya";
 import { ErrorState, GlassCard, LoadingSkeleton } from "@/components/karya/glass";
+import { useWorkerLanguage } from "@/components/karya/worker-context";
 
 export const Route = createFileRoute("/_worker/worker/profile")({
   head: () => ({
@@ -28,9 +29,10 @@ function PErr({ error, reset }: ErrorComponentProps) {
 
 function Profile() {
   const { data } = useSuspenseQuery(myWorkerQuery());
+  const {t} = useWorkerLanguage();
   return (
     <div className="space-y-4">
-      <h1 className="text-3xl font-extrabold">Profile</h1>
+      <h1 className="text-3xl font-extrabold">{t.profile}</h1>
       {data.map((w) => (
         <GlassCard key={w.id} className="space-y-2 p-5">
           <p className="font-display text-xl font-bold">{w.full_name}</p>
@@ -39,7 +41,6 @@ function Profile() {
             {w.phone && <><dt className="text-muted-foreground">Phone</dt><dd>{w.phone}</dd></>}
             {w.trade && <><dt className="text-muted-foreground">Trade</dt><dd>{w.trade}</dd></>}
             <dt className="text-muted-foreground">Language</dt><dd>{LANGUAGES.find((l) => l.code === w.preferred_language)?.label}</dd>
-            <dt className="text-muted-foreground">Daily wage</dt><dd>{formatINR(Number(w.daily_rate))}</dd>
           </dl>
         </GlassCard>
       ))}
