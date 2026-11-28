@@ -24,7 +24,7 @@ export function NewWorkerDialog() {
       if (err) throw new Error(friendlyError(err));
     },
     onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: ["workers"] });
+      await Promise.all([qc.invalidateQueries({ queryKey: ["workers"] }), qc.invalidateQueries({ queryKey: ["workspace"] })]);
       setAppStatus("success", "Worker registered");
       setForm(empty);
       setOpen(false);

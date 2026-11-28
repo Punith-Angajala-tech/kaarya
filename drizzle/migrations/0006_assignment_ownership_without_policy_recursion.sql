@@ -1,0 +1,5 @@
+CREATE FUNCTION public.owns_workspace_project(_project_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT EXISTS(SELECT 1 FROM public.projects WHERE id=_project_id AND supervisor_id=auth.uid()) $$;
+REVOKE EXECUTE ON FUNCTION public.owns_workspace_project(uuid) FROM public,anon;
+GRANT EXECUTE ON FUNCTION public.owns_workspace_project(uuid) TO authenticated,service_role;
+DROP POLICY "Supervisors assign own workers" ON public.project_workers;
+CREATE POLICY "Supervisors assign own workers" ON public.project_workers FOR INSERT TO authenticated WITH CHECK(supervisor_id=(select auth.uid()) AND (select public.has_role((select auth.uid()),'supervisor')) AND public.owns_workspace_project(project_id) AND worker_id IN(SELECT id FROM public.workers WHERE supervisor_id=(select auth.uid())));

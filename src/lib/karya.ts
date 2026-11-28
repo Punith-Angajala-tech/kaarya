@@ -73,10 +73,131 @@ export const projectQuery = (projectId: string) =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("projects")
-        .select("id, name, location, start_date, status, created_at, project_workers(worker_id)")
+        .select("*")
         .eq("id", projectId)
         .maybeSingle();
       if (error) throw new Error(friendlyError(error));
       return data;
     },
   });
+
+
+export const PAGE_SIZE = 20;
+export const moneyInput = z.union([z.literal(""), z.coerce.number().finite().min(0).max(999999999999)]).transform(v => v === "" ? null : Number(v));
+export const projectDetailsSchema = projectSchema.extend({
+  end_date: z.string(), budget: moneyInput, projected_wage_cost: moneyInput,
+  projected_other_cost: moneyInput, expected_revenue: moneyInput,
+}).refine(v => !v.start_date || !v.end_date || v.end_date >= v.start_date, {message: "End date cannot be before start date", path: ["end_date"]});
+export const financialSchema = z.object({
+  kind: z.enum(["revenue", "expense", "wage_payment"]),
+  amount: z.coerce.number().finite().positive("Enter an amount greater than zero").max(999999999999),
+  recorded_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date"),
+  description: z.string().trim().min(2, "Add a description").max(500),
+});
+const totalsSchema = z.object({
+  active_projects: z.number(), workers: z.number(), project_count: z.number(),
+  pending_wages: z.number().nullable(), actual_wage_expense: z.number().nullable(),
+  other_expense: z.number().nullable(), revenue: z.number().nullable(),
+  pending_confirmations: z.number(), pending_reconciliation: z.number(),
+  projected_result: z.number().nullable(), actual_result: z.number().nullable(),
+  projected_count: z.number(), actual_count: z.number(),
+});
+export const totalsQuery = () => queryOptions({queryKey: ["workspace", "totals"], staleTime: 30_000, queryFn: async () => {
+  const {data, error} = await supabase.rpc("supervisor_totals");
+  if(error) throw new Error(friendlyError(error));
+  return totalsSchema.parse(data);
+}});
+export const activityQuery = (projectId = "", page = 0) => queryOptions({queryKey: ["workspace", "activity", projectId, page], queryFn: async () => {
+  let q = supabase.from("project_activity").select("*, projects(name)", {count: "exact"}).order("created_at", {ascending:false}).order("id");
+  if(projectId) q = q.eq("project_id", projectId);
+  const {data,error,count} = await q.range(page * PAGE_SIZE, (page+1)*PAGE_SIZE-1);
+  if(error) throw new Error(friendlyError(error));
+  return {rows:data, count:count ?? 0};
+}});
+export type ProjectFilters = {search:string; status:string; page:number; from?:string; to?:string};
+export const projectListQuery = (f:ProjectFilters) => queryOptions({queryKey:["workspace", "project-list", f], queryFn:async () => {
+  let q = supabase.from("project_summaries").select("*",{count:"exact"}).order("created_at",{ascending:false}).order("id");
+  if(f.search) q=q.ilike("name",`%${f.search.replace(/[%_]/g, "")}%`);
+  if(f.status === "attention") q=q.or(`pending_reconciliation.gt.0,pending_confirmations.gt.0,pending_wages.gt.0,and(status.neq.completed,end_date.lte.${new Date(Date.now()+7*86400000).toLocaleDateString("en-CA")})`);
+  else if(f.status === "ongoing") q=q.neq("status","completed");
+  else if(f.status !== "all") q=q.eq("status",f.status);
+  if(f.from) q=q.gte("end_date",f.from);
+  if(f.to) q=q.lte("end_date",f.to);
+  const {data,error,count}=await q.range(f.page*PAGE_SIZE,(f.page+1)*PAGE_SIZE-1);
+  if(error) throw new Error(friendlyError(error));
+  return {rows:data,count:count ?? 0};
+}});
+export const attentionQuery = () => queryOptions({queryKey:["workspace","attention"],queryFn:async()=>{
+  const {data,error}=await supabase.from("project_summaries").select("*").or(`pending_reconciliation.gt.0,pending_confirmations.gt.0,pending_wages.gt.0,and(status.neq.completed,end_date.lt.${new Date().toLocaleDateString("en-CA")})`).order("end_date",{nullsFirst:false}).limit(8);
+  if(error) throw new Error(friendlyError(error)); return data;
+}});
+export const deadlinesQuery = () => queryOptions({queryKey:["workspace","deadlines"],queryFn:async()=>{
+  const {data,error}=await supabase.from("project_summaries").select("*").neq("status","completed").gte("end_date",new Date().toLocaleDateString("en-CA")).order("end_date").limit(5);
+  if(error) throw new Error(friendlyError(error)); return data;
+}});
+export const projectSummaryQuery = (id:string) => queryOptions({queryKey:["workspace","project",id],queryFn:async()=>{
+  const {data,error}=await supabase.from("project_summaries").select("*").eq("id",id).single();
+  if(error) throw new Error(friendlyError(error)); return data;
+}});
+export const workerListQuery = (search="",projectId="",page=0,access="all") => queryOptions({queryKey:["workspace","worker-list",search,projectId,page,access],queryFn:async()=>{
+  let q=supabase.from("worker_summaries").select("*",{count:"exact"}).order("created_at",{ascending:false}).order("id");
+  if(search) q=q.ilike("full_name",`%${search.replace(/[%_]/g, "")}%`);
+  if(projectId) q=q.contains("project_ids",[projectId]);
+  if(access!=="all") q=q.eq("access_confirmed",access==="confirmed");
+  const {data,error,count}=await q.range(page*PAGE_SIZE,(page+1)*PAGE_SIZE-1);
+  if(error) throw new Error(friendlyError(error)); return {rows:data,count:count ?? 0};
+}});
+export type RecordFilters = {projectId:string; workerId:string; from:string; to:string; page:number; kind:string};
+export const defaultRecordFilters:RecordFilters={projectId:"",workerId:"",from:"",to:"",page:0,kind:"all"};
+export const financialRecordsQuery = (f:RecordFilters) => queryOptions({queryKey:["workspace","financial-records",f],queryFn:async()=>{
+  let q=supabase.from("financial_records").select("*, projects(name), workers(full_name)",{count:"exact"}).order("recorded_on",{ascending:false}).order("created_at",{ascending:false}).order("id");
+  if(f.projectId) q=q.eq("project_id",f.projectId);
+  if(f.workerId) q=q.eq("worker_id",f.workerId);
+  if(f.kind!=="all") q=q.eq("kind",f.kind);
+  if(f.from) q=q.gte("recorded_on",f.from);
+  if(f.to) q=q.lte("recorded_on",f.to);
+  const {data,error,count}=await q.range(f.page*PAGE_SIZE,(f.page+1)*PAGE_SIZE-1);
+  if(error) throw new Error(friendlyError(error)); return {rows:data,count:count ?? 0};
+}});
+export const receiptsQuery = (f:RecordFilters) => queryOptions({queryKey:["workspace","receipts",f],queryFn:async()=>{
+  let q=supabase.from("work_receipts").select("*, projects(name), workers(full_name), financial_records(amount)",{count:"exact"}).order("work_date",{ascending:false}).order("id");
+  if(f.projectId) q=q.eq("project_id",f.projectId);
+  if(f.workerId) q=q.eq("worker_id",f.workerId);
+  if(f.from) q=q.gte("work_date",f.from);
+  if(f.to) q=q.lte("work_date",f.to);
+  const {data,error,count}=await q.range(f.page*PAGE_SIZE,(f.page+1)*PAGE_SIZE-1);
+  if(error) throw new Error(friendlyError(error)); return {rows:data,count:count ?? 0};
+}});
+export const reportsQuery = (f:RecordFilters) => queryOptions({queryKey:["workspace","reports",f],queryFn:async()=>{
+  let q=supabase.from("work_reports").select("*, projects(name), workers(full_name)",{count:"exact"}).order("work_date",{ascending:false}).order("id");
+  if(f.projectId) q=q.eq("project_id",f.projectId);
+  if(f.workerId) q=q.eq("worker_id",f.workerId);
+  if(f.from) q=q.gte("work_date",f.from);
+  if(f.to) q=q.lte("work_date",f.to);
+  const {data,error,count}=await q.range(f.page*PAGE_SIZE,(f.page+1)*PAGE_SIZE-1);
+  if(error) throw new Error(friendlyError(error)); return {rows:data,count:count ?? 0};
+}});
+export const preferencesQuery = () => queryOptions({queryKey:["workspace","preferences"],queryFn:async()=>{
+  const {data,error}=await supabase.from("supervisor_preferences").select("preferred_language").maybeSingle();
+  if(error) throw new Error(friendlyError(error)); return data;
+}});
+export const workspaceHead = (title:string,description:string) => ({meta:[
+  {title:`${title} — KARYA`},{name:"description",content:description},
+  {property:"og:title",content:`${title} — KARYA`},{property:"og:description",content:description},
+  {property:"og:type",content:"website"},{name:"twitter:card",content:"summary"},{name:"robots",content:"noindex"},
+]});
+export const workStatusQuery = (f:RecordFilters) => queryOptions({queryKey:["workspace","work-status",f],queryFn:async()=>{
+ let q=supabase.from("work_day_status").select("*",{count:"exact"}).order("work_date",{ascending:false}).order("project_id").order("worker_id");
+ if(f.projectId) q=q.eq("project_id",f.projectId);
+ if(f.workerId) q=q.eq("worker_id",f.workerId);
+ if(f.from) q=q.gte("work_date",f.from);
+ if(f.to) q=q.lte("work_date",f.to);
+ if(f.kind!=="all") q=q.eq("status",f.kind);
+ const {data,error,count}=await q.range(f.page*PAGE_SIZE,(f.page+1)*PAGE_SIZE-1);
+ if(error) throw new Error(friendlyError(error));
+ const pids=[...new Set(data.flatMap(r=>r.project_id?[r.project_id]:[]))];const wids=[...new Set(data.flatMap(r=>r.worker_id?[r.worker_id]:[]))];
+ if(!data.length) return {rows:[],count:count ?? 0};
+ const [ps,ws]=await Promise.all([supabase.from("projects").select("id,name").in("id",pids),supabase.from("workers").select("id,full_name").in("id",wids)]);
+ if(ps.error || ws.error) throw new Error(friendlyError(ps.error ?? ws.error));
+ return {rows:data.map(r=>({...r,project_name:ps.data.find(p=>p.id===r.project_id)?.name ?? "Project",worker_name:ws.data.find(w=>w.id===r.worker_id)?.full_name ?? "Worker"})),count:count ?? 0};
+}});

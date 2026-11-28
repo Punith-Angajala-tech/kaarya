@@ -70,6 +70,13 @@ export type Database = {
             foreignKeyName: "financial_records_receipt_id_fkey"
             columns: ["receipt_id"]
             isOneToOne: false
+            referencedRelation: "work_day_status"
+            referencedColumns: ["receipt_id"]
+          },
+          {
+            foreignKeyName: "financial_records_receipt_id_fkey"
+            columns: ["receipt_id"]
+            isOneToOne: false
             referencedRelation: "work_receipts"
             referencedColumns: ["id"]
           },
@@ -515,6 +522,24 @@ export type Database = {
         }
         Relationships: []
       }
+      work_day_status: {
+        Row: {
+          earned_wages: number | null
+          project_id: string | null
+          receipt_id: string | null
+          status: string | null
+          supervisor_attendance: string | null
+          supervisor_hours: number | null
+          supervisor_id: string | null
+          supervisor_tasks: string | null
+          work_date: string | null
+          worker_attendance: string | null
+          worker_hours: number | null
+          worker_id: string | null
+          worker_tasks: string | null
+        }
+        Relationships: []
+      }
       worker_summaries: {
         Row: {
           access_confirmed: boolean | null
@@ -545,6 +570,10 @@ export type Database = {
         Returns: boolean
       }
       my_worker_ids: { Args: never; Returns: string[] }
+      owns_workspace_project: {
+        Args: { _project_id: string }
+        Returns: boolean
+      }
       supervisor_totals: { Args: never; Returns: Json }
     }
     Enums: {

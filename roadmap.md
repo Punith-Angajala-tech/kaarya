@@ -5,8 +5,8 @@
 - [ ] Email domain + code-only email templates (waits on user setting up a sender domain)
 - [ ] Daily attendance/work reports from both sides (voice + tap, 4 languages)
 - [ ] Reconciliation of differences and shared work receipts
-- [ ] Payments and history
+- [x] Supervisor financial records, wage payment entry against confirmed receipts, and read-only history
 - [x] Design system: midnight/mint glass theme, light theme toggle, status pill, mobile bottom nav + collapsible desktop sidebar
-- [ ] History, Financial Analytics, Notifications, Settings pages (nav items added when each page exists)
+- [x] History, Financial Analytics, Notifications, Settings pages
 - [ ] Voice assistant + waveform (with worker reporting)
-- [ ] Supervisor workspace: persisted financial summaries, ongoing projects, project record views, filtered history/workers, analytics, notifications and settings
+- [x] Supervisor workspace: persisted financial summaries, ongoing projects, project record views, filtered history/workers, analytics, notifications and settings

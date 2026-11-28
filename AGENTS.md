@@ -42,3 +42,8 @@ use the editor.
 - Roles live in `user_roles` (supervisor/worker), assigned only by server functions in `src/lib/access.functions.ts`; worker↔account link (`workers.user_id`) is server-only (trigger-enforced).
 - Invitations store only a SHA-256 of a 32-byte token; validation is server-side (`checkInvite`) and reveals nothing for invalid/expired/revoked links.
 - Worker pages live under `src/routes/_worker/` (/worker…), supervisor pages under `_authenticated/`; each layout redirects the other role away.
+
+- Supervisor workspace summaries use security-invoker database views and an RLS-scoped aggregate RPC; large lists are server-paginated so home never loads whole histories.
+- Financial and work records are append-only; shared receipts are written only by trusted two-party confirmation logic, never by a supervisor browser, to prevent fabricated confirmations.
+- Theme selection uses a shared event-synchronized hook so sidebar and settings stay consistent without reloads.
+- Assignment INSERT checks use a narrow security-definer project-ownership helper to avoid recursive project/assignment SELECT policies while preserving owner isolation.

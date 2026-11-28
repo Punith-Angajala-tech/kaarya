@@ -1,45 +1,10 @@
-import { createFileRoute, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute,Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { workersQuery } from "@/lib/karya";
+import { formatINR, projectListQuery, workerListQuery, workspaceHead } from "@/lib/karya";
 import { NewWorkerDialog } from "@/components/karya/worker-form";
-import { WorkerProfileCard } from "@/components/karya/lists";
-import { EmptyState, ErrorState, LoadingSkeleton } from "@/components/karya/glass";
-
-export const Route = createFileRoute("/_authenticated/workers")({
-  head: () => ({
-    meta: [
-      { title: "Workers — KARYA" },
-      { name: "description", content: "Workers you have registered." },
-      { property: "og:title", content: "Workers — KARYA" },
-      { property: "og:description", content: "Workers you have registered." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(workersQuery()),
-  pendingComponent: () => <LoadingSkeleton />,
-  errorComponent: WorkersError,
-  component: WorkersPage,
-});
-
-function WorkersError({ error, reset }: ErrorComponentProps) {
-  const router = useRouter();
-  return <ErrorState message={error instanceof Error ? error.message : "Could not load."} onRetry={() => { router.invalidate(); reset(); }} />;
-}
-
-function WorkersPage() {
-  const { data: workers } = useSuspenseQuery(workersQuery());
-  return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
-        <h1 className="text-3xl font-extrabold">Workers</h1>
-        <NewWorkerDialog />
-      </div>
-      {workers.length === 0 ? (
-        <EmptyState title="No workers registered" body="Register workers with their email so they can verify their own records later." />
-      ) : (
-        <ul className="grid gap-3">{workers.map((w) => <WorkerProfileCard key={w.id} w={w} />)}</ul>
-      )}
-    </div>
-  );
-}
+import { LoadingSkeleton } from "@/components/karya/glass";
+import { Badge } from "@/components/ui/badge";
+import { Blank, DateText, PageHeading, Pager, ProjectPicker, SearchInput, StatusSelect, WorkspaceError } from "@/components/karya/workspace";
+export const Route=createFileRoute("/_authenticated/workers")({head:()=>workspaceHead("Workers","Registered workers, project associations, access and confirmed wages."),loader:({context})=>Promise.all([context.queryClient.ensureQueryData(workerListQuery()),context.queryClient.ensureQueryData(projectListQuery({search:"",status:"all",page:0}))]),pendingComponent:()=> <LoadingSkeleton/>,errorComponent:WorkspaceError,component:Workers});
+function Workers(){const [search,setSearch]=useState("");const [project,setProject]=useState("");const [access,setAccess]=useState("all");const [page,setPage]=useState(0);const {data}=useSuspenseQuery(workerListQuery(search,project,page,access));return <div className="space-y-5"><PageHeading title="Workers" action={<NewWorkerDialog/>}/><div className="grid items-start gap-3 sm:grid-cols-3"><SearchInput value={search} label="Search workers" onChange={v=>{setSearch(v);setPage(0);}}/><ProjectPicker value={project} onChange={v=>{setProject(v);setPage(0);}}/><StatusSelect value={access} label="Access status" onChange={v=>{setAccess(v);setPage(0);}} options={[{value:"all",label:"All access statuses"},{value:"confirmed",label:"Access confirmed"},{value:"pending",label:"Not joined yet"}]}/></div>{data.rows.length?<ul className="grid gap-3 lg:grid-cols-2">{data.rows.map(w=><li key={w.id} className="glass min-w-0 space-y-3 rounded-2xl p-4"><div><h2 className="break-words text-lg font-bold">{w.full_name}</h2><p className="break-all text-sm text-muted-foreground">{w.email}</p><p className="text-xs text-muted-foreground">{w.trade || "Category not set"}</p></div><Badge variant={w.access_confirmed?"default":"secondary"}>{w.access_confirmed?"Access confirmed":"Not joined yet"}</Badge><div className="flex flex-wrap gap-x-3 gap-y-1">{w.project_ids?.length?w.project_ids.map((id,i)=><Link key={id} to="/projects/$projectId" params={{projectId:id}} className="text-sm text-primary underline">{w.project_names?.[i] ?? "Project"}</Link>):<p className="text-sm text-muted-foreground">No project assigned</p>}</div><dl className="grid grid-cols-2 gap-2 text-xs"><div><dt className="text-muted-foreground">Latest confirmed attendance</dt><dd>{w.latest_attendance?.replace("_"," ") ?? "No confirmed attendance"}{w.attendance_date && <> · <DateText date={w.attendance_date}/></>}</dd></div><div><dt className="text-muted-foreground">Daily rate</dt><dd>{w.daily_rate===null?"Not recorded":formatINR(w.daily_rate)}</dd></div><div><dt className="text-muted-foreground">Confirmed earned wages</dt><dd>{w.earned_wages===null?"No confirmed wages":formatINR(w.earned_wages)}</dd></div><div><dt className="text-muted-foreground">Pending wages</dt><dd>{w.pending_wages===null?"No confirmed wages":formatINR(w.pending_wages)}</dd></div></dl></li>)}</ul>:<Blank>No workers match these filters.</Blank>}<Pager page={page} count={data.count} onChange={setPage}/></div>;}
