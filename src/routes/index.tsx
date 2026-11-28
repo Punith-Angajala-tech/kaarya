@@ -51,7 +51,9 @@ function Index() {
                 <Link to="/auth">Start as a supervisor</Link>
               </Button>
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">Workers join through an invitation from their supervisor.</p>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Worker? <Link to="/join" className="text-primary underline">Join with your invitation</Link>
+            </p>
           </div>
 
           <div className="glass relative rounded-3xl p-5 sm:p-6">

@@ -1,7 +1,8 @@
 # KARYA roadmap
 - [x] Supervisor email-code sign-in, dashboard, projects, worker registration, project assignment
-- [ ] Project invitations for workers (invite link + registered-email code check)
-- [ ] Worker dashboard
+- [x] Project invitations (hashed, 7-day expiry, revoke) and worker join flow: invite → spoken/typed name → roster match → registered email → code
+- [x] Worker home and profile
+- [ ] Email domain + code-only email templates (waits on user setting up a sender domain)
 - [ ] Daily attendance/work reports from both sides (voice + tap, 4 languages)
 - [ ] Reconciliation of differences and shared work receipts
 - [ ] Payments and history

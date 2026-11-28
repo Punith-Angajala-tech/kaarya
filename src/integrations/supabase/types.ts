@@ -14,6 +14,44 @@ export type Database = {
   }
   public: {
     Tables: {
+      invitations: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          project_id: string
+          revoked_at: string | null
+          supervisor_id: string
+          token_hash: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          project_id: string
+          revoked_at?: string | null
+          supervisor_id?: string
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          project_id?: string
+          revoked_at?: string | null
+          supervisor_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invitations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_workers: {
         Row: {
           created_at: string
@@ -80,6 +118,27 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       workers: {
         Row: {
           created_at: string
@@ -91,6 +150,7 @@ export type Database = {
           preferred_language: string
           supervisor_id: string
           trade: string
+          user_id: string | null
         }
         Insert: {
           created_at?: string
@@ -102,6 +162,7 @@ export type Database = {
           preferred_language?: string
           supervisor_id?: string
           trade?: string
+          user_id?: string | null
         }
         Update: {
           created_at?: string
@@ -113,6 +174,7 @@ export type Database = {
           preferred_language?: string
           supervisor_id?: string
           trade?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -121,10 +183,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      my_worker_ids: { Args: never; Returns: string[] }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "supervisor" | "worker"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -251,6 +320,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["supervisor", "worker"],
+    },
   },
 } as const

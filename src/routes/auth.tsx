@@ -1,5 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { ensureSupervisor } from "@/lib/access.functions";
 import { z } from "zod";
 import { Loader2, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,6 +36,25 @@ function AuthPage() {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const ensure = useServerFn(ensureSupervisor);
+
+  async function finishSignIn() {
+    const res = await ensure();
+    if (!res.ok) {
+      await supabase.auth.signOut();
+      setAppStatus("error");
+      setStep("email");
+      setError("This email belongs to a worker account. Workers sign in through their project invitation.");
+      return;
+    }
+    setAppStatus("success", "Signed in");
+    navigate({ to: "/dashboard", replace: true });
+  }
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => { if (data.session) void finishSignIn(); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function sendCode(e?: FormEvent) {
     e?.preventDefault();
@@ -45,10 +66,13 @@ function AuthPage() {
     setAppStatus("sending-otp");
     const { error: err } = await supabase.auth.signInWithOtp({
       email: parsed.data,
-      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/dashboard` },
+      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth` },
     });
     setBusy(false);
-    if (err) { setAppStatus("error"); return setError(err.message); }
+    if (err) {
+      setAppStatus("error");
+      return setError(err.status === 429 ? "Too many codes requested. Wait a minute and try again." : err.message);
+    }
     setAppStatus("success", "Code sent");
     setEmail(parsed.data);
     setStep("code");
@@ -58,15 +82,17 @@ function AuthPage() {
     e.preventDefault();
     if (busy) return;
     const token = code.replace(/\s/g, "");
-    if (!/^\d{6,8}$/.test(token)) return setError("Enter the code from your email.");
+    if (!/^\d{6}$/.test(token)) return setError("Enter the 6-digit code from your email.");
     setBusy(true);
     setError(null);
     setAppStatus("verifying-otp");
     const { error: err } = await supabase.auth.verifyOtp({ email, token, type: "email" });
     setBusy(false);
-    if (err) { setAppStatus("error"); return setError("That code is wrong or has expired. Request a new one."); }
-    setAppStatus("success", "Signed in");
-    navigate({ to: "/dashboard", replace: true });
+    if (err) {
+      setAppStatus("error");
+      return setError(err.status === 429 ? "Too many attempts. Wait a minute and request a new code." : "That code is wrong, used or expired. Request a new one.");
+    }
+    try { await finishSignIn(); } catch { setAppStatus("error"); setError("Could not finish signing in. Please try again."); } finally { setBusy(false); }
   }
 
   return (
@@ -93,7 +119,7 @@ function AuthPage() {
           ) : (
             <form onSubmit={verify} className="mt-5 space-y-4" noValidate>
               <p className="text-sm text-muted-foreground">
-                Enter the code sent to <span className="font-medium text-foreground">{email}</span>, or open the link in that email.
+                Enter the code sent to <span className="font-medium text-foreground">{email}</span>.
               </p>
               <div className="space-y-2">
                 <Label htmlFor="code">Code</Label>

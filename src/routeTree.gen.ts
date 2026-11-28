@@ -11,11 +11,15 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as WorkerRouteRouteImport } from './routes/_worker/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as JoinRouteImport } from './routes/join'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedWorkersRouteImport } from './routes/_authenticated/workers'
 import { Route as AuthenticatedProjectsIndexRouteImport } from './routes/_authenticated/projects.index'
 import { Route as AuthenticatedProjectsProjectIdRouteImport } from './routes/_authenticated/projects.$projectId'
+import { Route as WorkerWorkerIndexRouteImport } from './routes/_worker/worker.index'
+import { Route as WorkerWorkerProfileRouteImport } from './routes/_worker/worker.profile'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -26,9 +30,18 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkerRouteRoute = WorkerRouteRouteImport.update({
+  id: '/_worker',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoinRoute = JoinRouteImport.update({
+  id: '/join',
+  path: '/join',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
@@ -53,65 +66,97 @@ const AuthenticatedProjectsProjectIdRoute =
     path: '/projects/$projectId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const WorkerWorkerIndexRoute = WorkerWorkerIndexRouteImport.update({
+  id: '/worker/',
+  path: '/worker/',
+  getParentRoute: () => WorkerRouteRoute,
+} as any)
+const WorkerWorkerProfileRoute = WorkerWorkerProfileRouteImport.update({
+  id: '/worker/profile',
+  path: '/worker/profile',
+  getParentRoute: () => WorkerRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/join': typeof JoinRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/workers': typeof AuthenticatedWorkersRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
+  '/worker/profile': typeof WorkerWorkerProfileRoute
   '/projects/': typeof AuthenticatedProjectsIndexRoute
+  '/worker/': typeof WorkerWorkerIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/join': typeof JoinRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/workers': typeof AuthenticatedWorkersRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
+  '/worker/profile': typeof WorkerWorkerProfileRoute
   '/projects': typeof AuthenticatedProjectsIndexRoute
+  '/worker': typeof WorkerWorkerIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/_worker': typeof WorkerRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/join': typeof JoinRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/workers': typeof AuthenticatedWorkersRoute
   '/_authenticated/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
+  '/_worker/worker/profile': typeof WorkerWorkerProfileRoute
   '/_authenticated/projects/': typeof AuthenticatedProjectsIndexRoute
+  '/_worker/worker/': typeof WorkerWorkerIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
+    | '/join'
     | '/dashboard'
     | '/workers'
     | '/projects/$projectId'
+    | '/worker/profile'
     | '/projects/'
+    | '/worker/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/join'
     | '/dashboard'
     | '/workers'
     | '/projects/$projectId'
+    | '/worker/profile'
     | '/projects'
+    | '/worker'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/_worker'
     | '/auth'
+    | '/join'
     | '/_authenticated/dashboard'
     | '/_authenticated/workers'
     | '/_authenticated/projects/$projectId'
+    | '/_worker/worker/profile'
     | '/_authenticated/projects/'
+    | '/_worker/worker/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  WorkerRouteRoute: typeof WorkerRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  JoinRoute: typeof JoinRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -130,11 +175,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_worker': {
+      id: '/_worker'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof WorkerRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join': {
+      id: '/join'
+      path: '/join'
+      fullPath: '/join'
+      preLoaderRoute: typeof JoinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/dashboard': {
@@ -165,6 +224,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProjectsProjectIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_worker/worker/': {
+      id: '/_worker/worker/'
+      path: '/worker'
+      fullPath: '/worker/'
+      preLoaderRoute: typeof WorkerWorkerIndexRouteImport
+      parentRoute: typeof WorkerRouteRoute
+    }
+    '/_worker/worker/profile': {
+      id: '/_worker/worker/profile'
+      path: '/worker/profile'
+      fullPath: '/worker/profile'
+      preLoaderRoute: typeof WorkerWorkerProfileRouteImport
+      parentRoute: typeof WorkerRouteRoute
+    }
   }
 }
 
@@ -185,10 +258,26 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface WorkerRouteRouteChildren {
+  WorkerWorkerProfileRoute: typeof WorkerWorkerProfileRoute
+  WorkerWorkerIndexRoute: typeof WorkerWorkerIndexRoute
+}
+
+const WorkerRouteRouteChildren: WorkerRouteRouteChildren = {
+  WorkerWorkerProfileRoute: WorkerWorkerProfileRoute,
+  WorkerWorkerIndexRoute: WorkerWorkerIndexRoute,
+}
+
+const WorkerRouteRouteWithChildren = WorkerRouteRoute._addFileChildren(
+  WorkerRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  WorkerRouteRoute: WorkerRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  JoinRoute: JoinRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

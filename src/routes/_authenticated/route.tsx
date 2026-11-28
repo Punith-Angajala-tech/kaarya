@@ -14,6 +14,9 @@ export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async () => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ to: "/auth" });
+    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
+    const set = new Set((roles ?? []).map((r) => r.role));
+    if (!set.has("supervisor")) throw redirect({ to: set.has("worker") ? "/worker" : "/auth" });
     return { user: data.user };
   },
   component: AuthedLayout,

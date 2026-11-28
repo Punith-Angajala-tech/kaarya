@@ -38,3 +38,7 @@ use the editor.
 - Status pill (`DynamicIsland`) reads `src/lib/app-status.ts` plus in-flight mutations; call `setAppStatus` only after real backend results, never to simulate.
 - Nav items are added only when their page exists (no dead buttons, per spec).
 - Dark theme is the default (`<html class="dark">`); user choice stored in localStorage `karya-theme`.
+- OTP uses Supabase Auth email OTP (it hashes, expires, rate-limits and single-uses codes) instead of a hand-rolled OTP table; sessions are Supabase sessions, not custom cookies.
+- Roles live in `user_roles` (supervisor/worker), assigned only by server functions in `src/lib/access.functions.ts`; worker↔account link (`workers.user_id`) is server-only (trigger-enforced).
+- Invitations store only a SHA-256 of a 32-byte token; validation is server-side (`checkInvite`) and reveals nothing for invalid/expired/revoked links.
+- Worker pages live under `src/routes/_worker/` (/worker…), supervisor pages under `_authenticated/`; each layout redirects the other role away.

@@ -6,6 +6,7 @@ import { ArrowLeft, Loader2, MapPin } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { formatINR, friendlyError, projectQuery, workersQuery } from "@/lib/karya";
 import { Button } from "@/components/ui/button";
+import { InvitePanel } from "@/components/karya/invite-panel";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -133,6 +134,8 @@ function ProjectPage() {
           </ul>
         )}
       </section>
+
+      <InvitePanel projectId={project.id} active={project.status === "active"} />
     </div>
   );
 }

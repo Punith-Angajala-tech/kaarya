@@ -8,6 +8,27 @@
       "when": 1795849881923,
       "tag": "0000_karya_supervisor_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795850455273,
+      "tag": "0001_karya_roles_invitations",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795850517762,
+      "tag": "0002_karya_supervisor_role_checks",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795850535187,
+      "tag": "0003_karya_protect_worker_link",
+      "breakpoints": true
     }
   ]
 }
