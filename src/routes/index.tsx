@@ -25,21 +25,21 @@ const steps = [
 
 function Index() {
   return (
-    <div className="min-h-screen bg-background">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
+    <div className="min-h-dvh overflow-x-hidden">
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-5">
         <KaryaWordmark />
-        <Button asChild variant="outline" size="sm">
+        <Button asChild variant="outline" className="min-h-11">
           <Link to="/auth">Supervisor sign in</Link>
         </Button>
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-8 md:grid-cols-[1.2fr_1fr] md:pt-16">
+        <section className="mx-auto grid max-w-6xl gap-10 px-4 pb-16 pt-6 md:grid-cols-[1.2fr_1fr] md:pt-16">
           <div>
-            <p className="mb-4 inline-block rounded-full bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent-foreground">
+            <p className="mb-4 inline-block rounded-full bg-accent px-3 py-1 text-xs font-semibold tracking-wide text-accent-foreground">
               తెలుగు · हिन्दी · தமிழ் · English
             </p>
-            <h1 className="text-5xl font-extrabold leading-[0.95] md:text-7xl">
+            <h1 className="text-[2.6rem] font-extrabold leading-[1] sm:text-6xl md:text-7xl">
               Every effort deserves <span className="text-primary">recognition.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg text-muted-foreground">
@@ -47,15 +47,15 @@ function Index() {
               they employ.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
+              <Button asChild size="lg" className="min-h-12">
                 <Link to="/auth">Start as a supervisor</Link>
               </Button>
             </div>
             <p className="mt-4 text-sm text-muted-foreground">Workers join through an invitation from their supervisor.</p>
           </div>
 
-          <div className="relative rounded-3xl bg-ink p-6 text-ink-foreground shadow-xl">
-            <div className="flex items-center gap-2 text-sm opacity-80">
+          <div className="glass relative rounded-3xl p-5 sm:p-6">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <ShieldCheck className="h-4 w-4" /> How a work day is confirmed
             </div>
             <ol className="mt-6 space-y-5">
@@ -68,7 +68,7 @@ function Index() {
                     <p className="font-display text-lg font-bold">
                       {i + 1}. {s.title}
                     </p>
-                    <p className="text-sm opacity-80">{s.body}</p>
+                    <p className="text-sm text-muted-foreground">{s.body}</p>
                   </div>
                 </li>
               ))}

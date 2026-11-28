@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { setAppStatus } from "@/lib/app-status";
 import { ArrowLeft, Loader2, MapPin } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { formatINR, friendlyError, projectQuery, workersQuery } from "@/lib/karya";
@@ -65,7 +66,7 @@ function ProjectPage() {
       if (res.error) throw new Error(friendlyError(res.error));
     },
     onSuccess: refresh,
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => { setAppStatus("error"); toast.error(e.message); },
   });
 
   const setStatus = useMutation({
@@ -73,8 +74,8 @@ function ProjectPage() {
       const { error } = await supabase.from("projects").update({ status }).eq("id", projectId);
       if (error) throw new Error(friendlyError(error));
     },
-    onSuccess: async () => { await refresh(); toast.success("Status updated"); },
-    onError: (e: Error) => toast.error(e.message),
+    onSuccess: async () => { await refresh(); setAppStatus("success", "Status updated"); },
+    onError: (e: Error) => { setAppStatus("error"); toast.error(e.message); },
   });
 
   if (!project) return null;
@@ -82,8 +83,8 @@ function ProjectPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Dashboard
+      <Link to="/projects" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="h-4 w-4" /> Projects
       </Link>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:flex sm:items-end sm:justify-between">
         <div className="min-w-0">
@@ -94,7 +95,7 @@ function ProjectPage() {
           </p>
         </div>
         <Select value={project.status} onValueChange={(v) => setStatus.mutate(v as "active" | "paused" | "completed")} disabled={setStatus.isPending}>
-          <SelectTrigger className="w-40" aria-label="Project status"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="min-h-11 w-full sm:w-40" aria-label="Project status"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="active">Active</SelectItem>
             <SelectItem value="paused">Paused</SelectItem>
@@ -103,12 +104,12 @@ function ProjectPage() {
         </Select>
       </div>
 
-      <section className="rounded-3xl border bg-card p-5">
+      <section className="glass rounded-3xl p-5">
         <h2 className="text-xl font-bold">Workers on this project</h2>
         <p className="text-sm text-muted-foreground">{assigned.size} of {workers.length} registered workers assigned.</p>
         {workers.length === 0 ? (
           <p className="mt-4 text-sm">
-            You haven't registered any workers yet. <Link to="/dashboard" className="text-primary underline">Register one from the dashboard.</Link>
+            You haven't registered any workers yet. <Link to="/workers" className="text-primary underline">Register one on the Workers page.</Link>
           </p>
         ) : (
           <ul className="mt-4 divide-y">
@@ -116,7 +117,7 @@ function ProjectPage() {
               const on = assigned.has(w.id);
               const busy = toggle.isPending && toggle.variables?.workerId === w.id;
               return (
-                <li key={w.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3">
+                <li key={w.id} className="grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3">
                   <Checkbox id={`w-${w.id}`} checked={on} disabled={toggle.isPending} onCheckedChange={(c) => toggle.mutate({ workerId: w.id, assign: c === true })} />
                   <label htmlFor={`w-${w.id}`} className="min-w-0 cursor-pointer">
                     <span className="block truncate font-medium">{w.full_name}</span>

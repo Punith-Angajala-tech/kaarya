@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { setAppStatus } from "@/lib/app-status";
 import { Loader2, UserPlus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { friendlyError, LANGUAGES, workerSchema, type LanguageCode } from "@/lib/karya";
@@ -25,11 +25,11 @@ export function NewWorkerDialog() {
     },
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["workers"] });
-      toast.success("Worker registered");
+      setAppStatus("success", "Worker registered");
       setForm(empty);
       setOpen(false);
     },
-    onError: (e: Error) => setError(e.message),
+    onError: (e: Error) => { setAppStatus("error"); setError(e.message); },
   });
 
   function submit(e: FormEvent) {
@@ -45,7 +45,7 @@ export function NewWorkerDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="secondary"><UserPlus /> Register worker</Button>
+        <Button variant="secondary" className="min-h-11"><UserPlus /> Register worker</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Register worker</DialogTitle></DialogHeader>

@@ -1,12 +1,14 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
-import { toast } from "sonner";
 import { Loader2, Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { KaryaWordmark } from "@/components/karya/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { DynamicIsland } from "@/components/karya/dynamic-island";
+import { setAppStatus } from "@/lib/app-status";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/auth")({
@@ -40,15 +42,16 @@ function AuthPage() {
     if (!parsed.success) return setError("Enter a valid email address.");
     setBusy(true);
     setError(null);
+    setAppStatus("sending-otp");
     const { error: err } = await supabase.auth.signInWithOtp({
       email: parsed.data,
       options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/dashboard` },
     });
     setBusy(false);
-    if (err) return setError(err.message);
+    if (err) { setAppStatus("error"); return setError(err.message); }
+    setAppStatus("success", "Code sent");
     setEmail(parsed.data);
     setStep("code");
-    toast.success("Code sent. Check your inbox (and spam).");
   }
 
   async function verify(e: FormEvent) {
@@ -58,29 +61,32 @@ function AuthPage() {
     if (!/^\d{6,8}$/.test(token)) return setError("Enter the code from your email.");
     setBusy(true);
     setError(null);
+    setAppStatus("verifying-otp");
     const { error: err } = await supabase.auth.verifyOtp({ email, token, type: "email" });
     setBusy(false);
-    if (err) return setError("That code is wrong or has expired. Request a new one.");
+    if (err) { setAppStatus("error"); return setError("That code is wrong or has expired. Request a new one."); }
+    setAppStatus("success", "Signed in");
     navigate({ to: "/dashboard", replace: true });
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-5">
+    <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-16">
+      <DynamicIsland />
       <div className="w-full max-w-sm">
         <div className="mb-8 flex justify-center">
           <KaryaWordmark />
         </div>
-        <div className="rounded-3xl border bg-card p-6 shadow-sm">
+        <div className="glass rounded-3xl p-5 sm:p-6">
           <h1 className="text-2xl font-bold">Supervisor sign in</h1>
           {step === "email" ? (
             <form onSubmit={sendCode} className="mt-5 space-y-4" noValidate>
               <p className="text-sm text-muted-foreground">We'll email you a one-time code. No password needed.</p>
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+                <Input id="email" className="min-h-11" inputMode="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
               </div>
               {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-              <Button type="submit" className="w-full" disabled={busy}>
+              <Button type="submit" className="min-h-11 w-full" disabled={busy}>
                 {busy ? <Loader2 className="animate-spin" /> : <Mail />} Send code
               </Button>
             </form>
@@ -91,17 +97,21 @@ function AuthPage() {
               </p>
               <div className="space-y-2">
                 <Label htmlFor="code">Code</Label>
-                <Input id="code" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} maxLength={8} className="text-center text-xl tracking-[0.4em]" />
+                <InputOTP id="code" maxLength={6} value={code} onChange={setCode} autoComplete="one-time-code" inputMode="numeric" containerClassName="justify-center">
+                  <InputOTPGroup>
+                    {[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} className="h-12 w-11 text-lg" />)}
+                  </InputOTPGroup>
+                </InputOTP>
               </div>
               {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-              <Button type="submit" className="w-full" disabled={busy}>
+              <Button type="submit" className="min-h-11 w-full" disabled={busy}>
                 {busy && <Loader2 className="animate-spin" />} Verify and continue
               </Button>
               <div className="flex justify-between text-sm">
-                <button type="button" className="text-muted-foreground underline" onClick={() => { setStep("email"); setCode(""); setError(null); }}>
+                <button type="button" className="min-h-11 text-muted-foreground underline" onClick={() => { setStep("email"); setCode(""); setError(null); }}>
                   Change email
                 </button>
-                <button type="button" className="text-primary underline disabled:opacity-50" disabled={busy} onClick={() => sendCode()}>
+                <button type="button" className="min-h-11 text-primary underline disabled:opacity-50" disabled={busy} onClick={() => sendCode()}>
                   Resend code
                 </button>
               </div>

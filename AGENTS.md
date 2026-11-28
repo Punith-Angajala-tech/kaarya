@@ -35,3 +35,6 @@ use the editor.
 - Supervisor data is owner-scoped by `supervisor_id = auth.uid()` RLS; reads/writes go through the browser client so RLS enforces isolation.
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate).
 - Shared query options and zod schemas live in `src/lib/karya.ts`.
+- Status pill (`DynamicIsland`) reads `src/lib/app-status.ts` plus in-flight mutations; call `setAppStatus` only after real backend results, never to simulate.
+- Nav items are added only when their page exists (no dead buttons, per spec).
+- Dark theme is the default (`<html class="dark">`); user choice stored in localStorage `karya-theme`.

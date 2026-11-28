@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { setAppStatus } from "@/lib/app-status";
 import { Loader2, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { friendlyError, projectSchema } from "@/lib/karya";
@@ -26,11 +26,11 @@ export function NewProjectDialog() {
     },
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["projects"] });
-      toast.success("Project created");
+      setAppStatus("success", "Project created");
       setForm({ name: "", location: "", start_date: "" });
       setOpen(false);
     },
-    onError: (e: Error) => setError(e.message),
+    onError: (e: Error) => { setAppStatus("error"); setError(e.message); },
   });
 
   function submit(e: FormEvent) {
@@ -45,7 +45,7 @@ export function NewProjectDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button><Plus /> New project</Button>
+        <Button className="min-h-11"><Plus /> New project</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>New project</DialogTitle></DialogHeader>
