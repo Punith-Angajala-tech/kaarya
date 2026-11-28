@@ -47,3 +47,4 @@ use the editor.
 - Financial and work records are append-only; shared receipts are written only by trusted two-party confirmation logic, never by a supervisor browser, to prevent fabricated confirmations.
 - Theme selection uses a shared event-synchronized hook so sidebar and settings stay consistent without reloads.
 - Assignment INSERT checks use a narrow security-definer project-ownership helper to avoid recursive project/assignment SELECT policies while preserving owner isolation.
+- Complete project creation uses a security-invoker transactional RPC with shared client/server schemas, owner-scoped idempotency and hash-only invitations; assignment wages/roles are snapshots to avoid rewriting prior projects.

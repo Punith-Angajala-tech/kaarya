@@ -1,4 +1,6 @@
 # KARYA roadmap
+- [x] Complete project creation: four-step form, validated roster, atomic save, project wages/roles, idempotency and invitation management
+- [ ] Project confirmation email (blocked by missing sender domain)
 - [x] Supervisor email-code sign-in, dashboard, projects, worker registration, project assignment
 - [x] Project invitations (hashed, 7-day expiry, revoke) and worker join flow: invite → spoken/typed name → roster match → registered email → code
 - [x] Worker home and profile

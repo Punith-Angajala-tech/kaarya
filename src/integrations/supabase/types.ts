@@ -183,19 +183,25 @@ export type Database = {
       project_workers: {
         Row: {
           created_at: string
+          daily_wage: number | null
           project_id: string
+          project_role: string | null
           supervisor_id: string
           worker_id: string
         }
         Insert: {
           created_at?: string
+          daily_wage?: number | null
           project_id: string
+          project_role?: string | null
           supervisor_id?: string
           worker_id: string
         }
         Update: {
           created_at?: string
+          daily_wage?: number | null
           project_id?: string
+          project_role?: string | null
           supervisor_id?: string
           worker_id?: string
         }
@@ -232,46 +238,79 @@ export type Database = {
       }
       projects: {
         Row: {
+          break_schedule: string | null
           budget: number | null
           created_at: string
+          creation_fingerprint: string | null
+          creation_request_id: string | null
+          daily_hours: number | null
+          daily_wage: number | null
+          declared_worker_count: number | null
+          description: string | null
           end_date: string | null
           expected_revenue: number | null
           id: string
+          instructions: string | null
           location: string
           name: string
+          overtime_policy: string | null
+          perks: string | null
           projected_other_cost: number | null
           projected_wage_cost: number | null
           start_date: string | null
           status: string
           supervisor_id: string
+          worker_category: string | null
         }
         Insert: {
+          break_schedule?: string | null
           budget?: number | null
           created_at?: string
+          creation_fingerprint?: string | null
+          creation_request_id?: string | null
+          daily_hours?: number | null
+          daily_wage?: number | null
+          declared_worker_count?: number | null
+          description?: string | null
           end_date?: string | null
           expected_revenue?: number | null
           id?: string
+          instructions?: string | null
           location?: string
           name: string
+          overtime_policy?: string | null
+          perks?: string | null
           projected_other_cost?: number | null
           projected_wage_cost?: number | null
           start_date?: string | null
           status?: string
           supervisor_id?: string
+          worker_category?: string | null
         }
         Update: {
+          break_schedule?: string | null
           budget?: number | null
           created_at?: string
+          creation_fingerprint?: string | null
+          creation_request_id?: string | null
+          daily_hours?: number | null
+          daily_wage?: number | null
+          declared_worker_count?: number | null
+          description?: string | null
           end_date?: string | null
           expected_revenue?: number | null
           id?: string
+          instructions?: string | null
           location?: string
           name?: string
+          overtime_policy?: string | null
+          perks?: string | null
           projected_other_cost?: number | null
           projected_wage_cost?: number | null
           start_date?: string | null
           status?: string
           supervisor_id?: string
+          worker_category?: string | null
         }
         Relationships: []
       }
@@ -562,6 +601,10 @@ export type Database = {
       }
     }
     Functions: {
+      create_project_with_roster: {
+        Args: { _project: Json; _request_id: string; _token_hash: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -573,6 +616,15 @@ export type Database = {
       owns_workspace_project: {
         Args: { _project_id: string }
         Returns: boolean
+      }
+      replace_project_invitation: {
+        Args: {
+          _days: number
+          _project_id: string
+          _replace: boolean
+          _token_hash: string
+        }
+        Returns: Json
       }
       supervisor_totals: { Args: never; Returns: Json }
     }

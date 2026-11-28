@@ -13,6 +13,7 @@ export function InvitePanel({ projectId, active }: { projectId: string; active: 
   const qc = useQueryClient();
   const create = useServerFn(createInvitation);
   const [link, setLink] = useState<string | null>(null);
+  const [linkId, setLinkId] = useState<string | null>(null);
   const key = ["invitations", projectId];
 
   const list = useQuery({
@@ -26,9 +27,10 @@ export function InvitePanel({ projectId, active }: { projectId: string; active: 
   });
 
   const make = useMutation({
-    mutationFn: () => create({ data: { projectId, days: 7 } }),
+    mutationFn: () => create({ data: { projectId, days: 7, replace: true } }),
     onSuccess: async (res) => {
       setLink(`${window.location.origin}/join?invite=${encodeURIComponent(res.token)}`);
+      setLinkId(res.invitationId);
       await qc.invalidateQueries({ queryKey: key });
       setAppStatus("success", "Invitation ready");
     },
@@ -40,23 +42,21 @@ export function InvitePanel({ projectId, active }: { projectId: string; active: 
       const { error } = await supabase.from("invitations").update({ revoked_at: new Date().toISOString() }).eq("id", id);
       if (error) throw new Error(friendlyError(error));
     },
-    onSuccess: async () => { await qc.invalidateQueries({ queryKey: key }); setAppStatus("success", "Invitation revoked"); },
+    onSuccess: async (_, id) => { if (id === linkId) { setLink(null); setLinkId(null); } await qc.invalidateQueries({ queryKey: key }); setAppStatus("success", "Invitation revoked"); },
     onError: (e: Error) => { setAppStatus("error"); toast.error(e.message); },
   });
 
   const now = Date.now();
   return (
-    <section className="glass space-y-4 rounded-3xl p-5">
+    <section className="space-y-4 border-t pt-5">
       <div>
         <h2 className="text-xl font-bold">Invite workers</h2>
-        <p className="text-sm text-muted-foreground">
-          Share a link with workers on this project. They still have to confirm their registered email with a code, so the link alone doesn't sign anyone in.
-        </p>
       </div>
-      <Button className="min-h-11" onClick={() => make.mutate()} disabled={make.isPending || !active}>
-        {make.isPending ? <Loader2 className="animate-spin" /> : <Link2 />} Create 7-day invitation
+      <Button className="min-h-11" onClick={() => make.mutate()} disabled={make.isPending || revoke.isPending || list.isPending || !active}>
+        {make.isPending ? <Loader2 className="animate-spin" /> : <Link2 />} {list.data?.length ? "Generate replacement invitation" : "Create 7-day invitation"}
       </Button>
       {!active && <p className="text-sm text-muted-foreground">Set the project to Active to invite workers.</p>}
+      {active && !!list.data?.length && <p className="text-xs text-muted-foreground">A replacement revokes earlier active invitations.</p>}
       {link && (
         <div className="space-y-2 rounded-2xl bg-muted p-3">
           <p className="text-sm font-medium">Copy this link now. It won't be shown again.</p>
@@ -72,7 +72,7 @@ export function InvitePanel({ projectId, active }: { projectId: string; active: 
             const state = i.revoked_at ? "Revoked" : new Date(i.expires_at).getTime() <= now ? "Expired" : "Active";
             return (
               <li key={i.id} className="grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-2">
-                <span className="min-w-0 truncate">
+                <span className="min-w-0 break-words">
                   <span className="font-medium">{state}</span> · created {new Date(i.created_at).toLocaleDateString("en-IN")} · expires {new Date(i.expires_at).toLocaleDateString("en-IN")}
                 </span>
                 {state === "Active" && (

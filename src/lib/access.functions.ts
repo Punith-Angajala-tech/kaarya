@@ -21,21 +21,16 @@ export const ensureSupervisor = createServerFn({ method: "POST" })
 
 export const createInvitation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ projectId: z.string().uuid(), days: z.number().int().min(1).max(30) }).parse(d))
+  .inputValidator((d) => z.object({ projectId: z.string().uuid(), days: z.number().int().min(1).max(30), replace: z.boolean().optional().default(false) }).parse(d))
   .handler(async ({ data, context }) => {
-    const { newInviteToken, sha256Hex, rolesOf } = await import("./access.server");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    if (!(await rolesOf(context.userId)).includes("supervisor")) throw new Error("Only supervisors can invite.");
-    const { data: project } = await context.supabase.from("projects").select("id, supervisor_id, status").eq("id", data.projectId).maybeSingle();
-    if (!project || project.supervisor_id !== context.userId) throw new Error("Project not found.");
-    if (project.status !== "active") throw new Error("Only active projects can send invitations.");
+    const { newInviteToken, sha256Hex } = await import("./access.server");
     const raw = newInviteToken();
-    const expires = new Date(Date.now() + data.days * 86400000).toISOString();
-    const { error } = await supabaseAdmin.from("invitations").insert({
-      project_id: project.id, supervisor_id: context.userId, token_hash: await sha256Hex(raw), expires_at: expires,
+    const { data: saved, error } = await context.supabase.rpc("replace_project_invitation", {
+      _project_id: data.projectId, _token_hash: await sha256Hex(raw), _days: data.days, _replace: data.replace,
     });
     if (error) throw new Error("Could not create the invitation.");
-    return { token: raw, expiresAt: expires };
+    const result = z.object({id: z.string().uuid(), expires_at: z.string()}).parse(saved);
+    return { token: raw, expiresAt: result.expires_at, invitationId: result.id };
   });
 
 /** Public: validate an invitation and return the project name plus roster names for matching. */

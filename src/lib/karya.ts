@@ -88,6 +88,46 @@ export const projectDetailsSchema = projectSchema.extend({
   end_date: z.string(), budget: moneyInput, projected_wage_cost: moneyInput,
   projected_other_cost: moneyInput, expected_revenue: moneyInput,
 }).refine(v => !v.start_date || !v.end_date || v.end_date >= v.start_date, {message: "End date cannot be before start date", path: ["end_date"]});
+const requiredNumber = (label: string, min: number, max: number) => z.union([z.number(), z.string().trim().min(1, `${label} is required`)]).transform(Number).pipe(z.number().finite().min(min, `${label} must be at least ${min}`).max(max, `${label} must be no more than ${max}`));
+export const projectRosterWorkerSchema = z.object({
+  full_name: z.string().trim().min(2, "Enter the worker's full name").max(120),
+  email: z.string().trim().toLowerCase().email("Enter a valid registered email").max(254),
+  role: z.string().trim().max(80),
+});
+export const completeProjectSchema = z.object({
+  name: z.string().trim().min(2, "Enter a project name").max(120),
+  location: z.string().trim().min(1, "Enter the project location").max(200),
+  description: z.string().trim().min(1, "Enter a project description").max(2000),
+  worker_count: requiredNumber("Worker count", 1, 500).pipe(z.number().int("Worker count must be a whole number")),
+  budget: requiredNumber("Budget", 0, 999999999999),
+  start_date: z.string().date("Choose a valid start date"),
+  end_date: z.string().date("Choose a valid end date"),
+  daily_hours: requiredNumber("Daily working hours", 0.25, 24),
+  daily_wage: requiredNumber("Daily wage", 0, 100000),
+  worker_category: z.string().trim().max(80),
+  overtime_policy: z.string().trim().max(1000),
+  break_schedule: z.string().trim().max(1000),
+  perks: z.string().trim().max(1000),
+  instructions: z.string().trim().max(2000),
+  roster: z.array(projectRosterWorkerSchema).min(1, "Register at least one worker").max(500),
+}).superRefine((p, ctx) => {
+  if (p.end_date < p.start_date) ctx.addIssue({code: "custom", path: ["end_date"], message: "End date cannot be before start date"});
+  if (p.worker_count !== p.roster.length) ctx.addIssue({code: "custom", path: ["worker_count"], message: `Declared ${p.worker_count} workers but registered ${p.roster.length}`});
+  const emails = new Set<string>();
+  p.roster.forEach((w, i) => {
+    if (emails.has(w.email)) ctx.addIssue({code: "custom", path: ["roster", i, "email"], message: "This email is already in the project roster"});
+    emails.add(w.email);
+  });
+});
+export const completeProjectRequestSchema = z.object({requestId: z.string().uuid(), invitationToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/), project: completeProjectSchema});
+export const projectAssignmentsQuery = (projectId: string) => queryOptions({queryKey: ["workspace", "assignments", projectId], queryFn: async () => {
+  const {data, error} = await supabase.from("project_workers").select("worker_id, daily_wage, project_role").eq("project_id", projectId).order("created_at").limit(500);
+  if (error) throw new Error(friendlyError(error)); return data;
+}});
+export const projectInvitationStatusQuery = (projectId: string) => queryOptions({queryKey: ["invitations", projectId, "active-status"], queryFn: async () => {
+  const {data, error} = await supabase.from("invitations").select("expires_at").eq("project_id", projectId).is("revoked_at", null).gt("expires_at", new Date().toISOString()).order("created_at", {ascending: false}).limit(1);
+  if (error) throw new Error(friendlyError(error)); return data[0] ?? null;
+}});
 export const financialSchema = z.object({
   kind: z.enum(["revenue", "expense", "wage_payment"]),
   amount: z.coerce.number().finite().positive("Enter an amount greater than zero").max(999999999999),
