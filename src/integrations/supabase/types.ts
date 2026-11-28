@@ -314,6 +314,227 @@ export type Database = {
         }
         Relationships: []
       }
+      reconciliation_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          party: string
+          payload: Json
+          reconciliation_id: string
+          request_id: string | null
+          revision: number
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          party: string
+          payload?: Json
+          reconciliation_id: string
+          request_id?: string | null
+          revision: number
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          party?: string
+          payload?: Json
+          reconciliation_id?: string
+          request_id?: string | null
+          revision?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reconciliation_events_reconciliation_id_fkey"
+            columns: ["reconciliation_id"]
+            isOneToOne: false
+            referencedRelation: "reconciliations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reconciliation_notifications: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          kind: string
+          recipient_id: string
+          reconciliation_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          kind: string
+          recipient_id: string
+          reconciliation_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          kind?: string
+          recipient_id?: string
+          reconciliation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reconciliation_notifications_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "reconciliation_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reconciliation_notifications_reconciliation_id_fkey"
+            columns: ["reconciliation_id"]
+            isOneToOne: false
+            referencedRelation: "reconciliations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reconciliations: {
+        Row: {
+          agreed_conditions: Json
+          cancel_supervisor_at: string | null
+          cancel_worker_at: string | null
+          created_at: string
+          differences: Json
+          id: string
+          project_id: string
+          proposal: Json | null
+          proposal_version: number
+          receipt_id: string | null
+          revision: number
+          state: string
+          supervisor_confirmed_at: string | null
+          supervisor_id: string
+          supervisor_report_id: string | null
+          supervisor_values: Json | null
+          updated_at: string
+          work_date: string
+          worker_account_id: string | null
+          worker_confirmed_at: string | null
+          worker_id: string
+          worker_report_id: string | null
+          worker_values: Json | null
+        }
+        Insert: {
+          agreed_conditions: Json
+          cancel_supervisor_at?: string | null
+          cancel_worker_at?: string | null
+          created_at?: string
+          differences?: Json
+          id?: string
+          project_id: string
+          proposal?: Json | null
+          proposal_version?: number
+          receipt_id?: string | null
+          revision?: number
+          state: string
+          supervisor_confirmed_at?: string | null
+          supervisor_id: string
+          supervisor_report_id?: string | null
+          supervisor_values?: Json | null
+          updated_at?: string
+          work_date: string
+          worker_account_id?: string | null
+          worker_confirmed_at?: string | null
+          worker_id: string
+          worker_report_id?: string | null
+          worker_values?: Json | null
+        }
+        Update: {
+          agreed_conditions?: Json
+          cancel_supervisor_at?: string | null
+          cancel_worker_at?: string | null
+          created_at?: string
+          differences?: Json
+          id?: string
+          project_id?: string
+          proposal?: Json | null
+          proposal_version?: number
+          receipt_id?: string | null
+          revision?: number
+          state?: string
+          supervisor_confirmed_at?: string | null
+          supervisor_id?: string
+          supervisor_report_id?: string | null
+          supervisor_values?: Json | null
+          updated_at?: string
+          work_date?: string
+          worker_account_id?: string | null
+          worker_confirmed_at?: string | null
+          worker_id?: string
+          worker_report_id?: string | null
+          worker_values?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reconciliations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project_summaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reconciliations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reconciliations_receipt_id_fkey"
+            columns: ["receipt_id"]
+            isOneToOne: false
+            referencedRelation: "work_day_status"
+            referencedColumns: ["receipt_id"]
+          },
+          {
+            foreignKeyName: "reconciliations_receipt_id_fkey"
+            columns: ["receipt_id"]
+            isOneToOne: false
+            referencedRelation: "work_receipts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reconciliations_supervisor_report_id_fkey"
+            columns: ["supervisor_report_id"]
+            isOneToOne: false
+            referencedRelation: "work_reports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reconciliations_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "worker_summaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reconciliations_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reconciliations_worker_report_id_fkey"
+            columns: ["worker_report_id"]
+            isOneToOne: false
+            referencedRelation: "work_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       supervisor_preferences: {
         Row: {
           preferred_language: string
@@ -352,6 +573,7 @@ export type Database = {
       }
       work_receipts: {
         Row: {
+          agreed_conditions: Json | null
           attendance: string
           created_at: string
           earned_wages: number
@@ -359,14 +581,21 @@ export type Database = {
           id: string
           overtime_hours: number | null
           project_id: string
+          receipt_number: string | null
+          receipt_snapshot: Json | null
+          reconciliation_id: string | null
           supervisor_confirmed_at: string
           supervisor_id: string
+          supervisor_report_id: string | null
           tasks: string
+          wage_calculation: string | null
           work_date: string
           worker_confirmed_at: string
           worker_id: string
+          worker_report_id: string | null
         }
         Insert: {
+          agreed_conditions?: Json | null
           attendance: string
           created_at?: string
           earned_wages: number
@@ -374,14 +603,21 @@ export type Database = {
           id?: string
           overtime_hours?: number | null
           project_id: string
+          receipt_number?: string | null
+          receipt_snapshot?: Json | null
+          reconciliation_id?: string | null
           supervisor_confirmed_at: string
           supervisor_id: string
+          supervisor_report_id?: string | null
           tasks?: string
+          wage_calculation?: string | null
           work_date: string
           worker_confirmed_at: string
           worker_id: string
+          worker_report_id?: string | null
         }
         Update: {
+          agreed_conditions?: Json | null
           attendance?: string
           created_at?: string
           earned_wages?: number
@@ -389,12 +625,18 @@ export type Database = {
           id?: string
           overtime_hours?: number | null
           project_id?: string
+          receipt_number?: string | null
+          receipt_snapshot?: Json | null
+          reconciliation_id?: string | null
           supervisor_confirmed_at?: string
           supervisor_id?: string
+          supervisor_report_id?: string | null
           tasks?: string
+          wage_calculation?: string | null
           work_date?: string
           worker_confirmed_at?: string
           worker_id?: string
+          worker_report_id?: string | null
         }
         Relationships: [
           {
@@ -412,6 +654,20 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "work_receipts_reconciliation_fk"
+            columns: ["reconciliation_id"]
+            isOneToOne: false
+            referencedRelation: "reconciliations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_receipts_supervisor_report_id_fkey"
+            columns: ["supervisor_report_id"]
+            isOneToOne: false
+            referencedRelation: "work_reports"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "work_receipts_worker_id_fkey"
             columns: ["worker_id"]
             isOneToOne: false
@@ -425,10 +681,19 @@ export type Database = {
             referencedRelation: "workers"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "work_receipts_worker_report_id_fkey"
+            columns: ["worker_report_id"]
+            isOneToOne: false
+            referencedRelation: "work_reports"
+            referencedColumns: ["id"]
+          },
         ]
       }
       work_reports: {
         Row: {
+          actor_id: string | null
+          agreed_conditions: string
           attendance: string
           created_at: string
           hours: number
@@ -443,6 +708,8 @@ export type Database = {
           worker_id: string
         }
         Insert: {
+          actor_id?: string | null
+          agreed_conditions?: string
           attendance: string
           created_at?: string
           hours: number
@@ -457,6 +724,8 @@ export type Database = {
           worker_id: string
         }
         Update: {
+          actor_id?: string | null
+          agreed_conditions?: string
           attendance?: string
           created_at?: string
           hours?: number
@@ -612,6 +881,14 @@ export type Database = {
       }
     }
     Functions: {
+      attach_work_reconciliation: {
+        Args: { _day: string; _project: string; _worker: string }
+        Returns: string
+      }
+      compare_work_values: {
+        Args: { _supervisor: Json; _worker: Json }
+        Returns: Json
+      }
       create_project_with_roster: {
         Args: { _project: Json; _request_id: string; _token_hash: string }
         Returns: Json
@@ -623,10 +900,49 @@ export type Database = {
         }
         Returns: boolean
       }
+      log_reconciliation_event: {
+        Args: {
+          _id: string
+          _kind: string
+          _party: string
+          _payload: Json
+          _request_id?: string
+        }
+        Returns: string
+      }
       my_worker_ids: { Args: never; Returns: string[] }
       owns_workspace_project: {
         Args: { _project_id: string }
         Returns: boolean
+      }
+      reconciliation_action: {
+        Args: {
+          _action: string
+          _expected_revision: number
+          _id: string
+          _payload: Json
+          _request_id: string
+        }
+        Returns: Json
+      }
+      reconciliation_detail: {
+        Args: { _event_page?: number; _id: string }
+        Returns: Json
+      }
+      reconciliation_inbox: { Args: { _page?: number }; Returns: Json }
+      reconciliation_list: {
+        Args: { _page?: number; _project_id?: string }
+        Returns: Json
+      }
+      reconciliation_party: {
+        Args: {
+          _record: Database["public"]["Tables"]["reconciliations"]["Row"]
+        }
+        Returns: string
+      }
+      refresh_reconciliation_comparison: {
+        Args: { _id: string }
+        Returns: undefined
       }
       replace_project_invitation: {
         Args: {
@@ -635,6 +951,10 @@ export type Database = {
           _replace: boolean
           _token_hash: string
         }
+        Returns: Json
+      }
+      submit_reconciliation_report: {
+        Args: { _report: Json; _request_id: string }
         Returns: Json
       }
       submit_worker_report: {
@@ -651,6 +971,10 @@ export type Database = {
         Returns: Json
       }
       supervisor_totals: { Args: never; Returns: Json }
+      validate_reconciliation_values: {
+        Args: { _values: Json }
+        Returns: undefined
+      }
       worker_history: {
         Args: { _kind?: string; _page?: number }
         Returns: Json

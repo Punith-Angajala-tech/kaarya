@@ -249,6 +249,7 @@ export const workerReportSchema = z.object({
   hours: requiredNumber("Working hours", 0, 24).refine(v => Math.abs(v * 100 - Math.round(v * 100)) < 0.000001, "Use up to two decimal places"),
   overtime_hours: requiredNumber("Overtime hours", 0, 24).refine(v => Math.abs(v * 100 - Math.round(v * 100)) < 0.000001, "Use up to two decimal places"),
   tasks: z.string().max(2000, "Task details must be no more than 2000 characters"),
+  agreed_conditions: z.string().max(2000).default(""),
 }).superRefine((v, ctx) => {
   if (v.overtime_hours > v.hours) ctx.addIssue({code: "custom", path: ["overtime_hours"], message: "Overtime cannot exceed total working hours"});
   if (v.attendance === "absent" && (v.hours !== 0 || v.overtime_hours !== 0)) ctx.addIssue({code: "custom", path: ["hours"], message: "An absent day must have zero work and overtime hours"});

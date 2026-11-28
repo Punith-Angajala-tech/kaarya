@@ -22,10 +22,12 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedWorkersRouteImport } from './routes/_authenticated/workers'
 import { Route as AuthenticatedProjectsIndexRouteImport } from './routes/_authenticated/projects.index'
 import { Route as AuthenticatedProjectsProjectIdRouteImport } from './routes/_authenticated/projects.$projectId'
+import { Route as AuthenticatedReconciliationRecordIdRouteImport } from './routes/_authenticated/reconciliation.$recordId'
 import { Route as WorkerWorkerIndexRouteImport } from './routes/_worker/worker.index'
 import { Route as WorkerWorkerAttendanceRouteImport } from './routes/_worker/worker.attendance'
 import { Route as WorkerWorkerEarningsRouteImport } from './routes/_worker/worker.earnings'
 import { Route as WorkerWorkerProfileRouteImport } from './routes/_worker/worker.profile'
+import { Route as WorkerWorkerReconciliationRecordIdRouteImport } from './routes/_worker/worker.reconciliation.$recordId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -93,6 +95,12 @@ const AuthenticatedProjectsProjectIdRoute =
     path: '/projects/$projectId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedReconciliationRecordIdRoute =
+  AuthenticatedReconciliationRecordIdRouteImport.update({
+    id: '/reconciliation/$recordId',
+    path: '/reconciliation/$recordId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const WorkerWorkerIndexRoute = WorkerWorkerIndexRouteImport.update({
   id: '/worker/',
   path: '/worker/',
@@ -113,6 +121,12 @@ const WorkerWorkerProfileRoute = WorkerWorkerProfileRouteImport.update({
   path: '/worker/profile',
   getParentRoute: () => WorkerRouteRoute,
 } as any)
+const WorkerWorkerReconciliationRecordIdRoute =
+  WorkerWorkerReconciliationRecordIdRouteImport.update({
+    id: '/worker/reconciliation/$recordId',
+    path: '/worker/reconciliation/$recordId',
+    getParentRoute: () => WorkerRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -125,11 +139,13 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/workers': typeof AuthenticatedWorkersRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
+  '/reconciliation/$recordId': typeof AuthenticatedReconciliationRecordIdRoute
   '/worker/attendance': typeof WorkerWorkerAttendanceRoute
   '/worker/earnings': typeof WorkerWorkerEarningsRoute
   '/worker/profile': typeof WorkerWorkerProfileRoute
   '/projects/': typeof AuthenticatedProjectsIndexRoute
   '/worker/': typeof WorkerWorkerIndexRoute
+  '/worker/reconciliation/$recordId': typeof WorkerWorkerReconciliationRecordIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -142,11 +158,13 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/workers': typeof AuthenticatedWorkersRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
+  '/reconciliation/$recordId': typeof AuthenticatedReconciliationRecordIdRoute
   '/worker/attendance': typeof WorkerWorkerAttendanceRoute
   '/worker/earnings': typeof WorkerWorkerEarningsRoute
   '/worker/profile': typeof WorkerWorkerProfileRoute
   '/projects': typeof AuthenticatedProjectsIndexRoute
   '/worker': typeof WorkerWorkerIndexRoute
+  '/worker/reconciliation/$recordId': typeof WorkerWorkerReconciliationRecordIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -162,11 +180,13 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/workers': typeof AuthenticatedWorkersRoute
   '/_authenticated/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
+  '/_authenticated/reconciliation/$recordId': typeof AuthenticatedReconciliationRecordIdRoute
   '/_worker/worker/attendance': typeof WorkerWorkerAttendanceRoute
   '/_worker/worker/earnings': typeof WorkerWorkerEarningsRoute
   '/_worker/worker/profile': typeof WorkerWorkerProfileRoute
   '/_authenticated/projects/': typeof AuthenticatedProjectsIndexRoute
   '/_worker/worker/': typeof WorkerWorkerIndexRoute
+  '/_worker/worker/reconciliation/$recordId': typeof WorkerWorkerReconciliationRecordIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -181,11 +201,13 @@ export interface FileRouteTypes {
     | '/settings'
     | '/workers'
     | '/projects/$projectId'
+    | '/reconciliation/$recordId'
     | '/worker/attendance'
     | '/worker/earnings'
     | '/worker/profile'
     | '/projects/'
     | '/worker/'
+    | '/worker/reconciliation/$recordId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -198,11 +220,13 @@ export interface FileRouteTypes {
     | '/settings'
     | '/workers'
     | '/projects/$projectId'
+    | '/reconciliation/$recordId'
     | '/worker/attendance'
     | '/worker/earnings'
     | '/worker/profile'
     | '/projects'
     | '/worker'
+    | '/worker/reconciliation/$recordId'
   id:
     | '__root__'
     | '/'
@@ -217,11 +241,13 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/workers'
     | '/_authenticated/projects/$projectId'
+    | '/_authenticated/reconciliation/$recordId'
     | '/_worker/worker/attendance'
     | '/_worker/worker/earnings'
     | '/_worker/worker/profile'
     | '/_authenticated/projects/'
     | '/_worker/worker/'
+    | '/_worker/worker/reconciliation/$recordId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -325,6 +351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProjectsProjectIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/reconciliation/$recordId': {
+      id: '/_authenticated/reconciliation/$recordId'
+      path: '/reconciliation/$recordId'
+      fullPath: '/reconciliation/$recordId'
+      preLoaderRoute: typeof AuthenticatedReconciliationRecordIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_worker/worker/': {
       id: '/_worker/worker/'
       path: '/worker'
@@ -353,6 +386,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkerWorkerProfileRouteImport
       parentRoute: typeof WorkerRouteRoute
     }
+    '/_worker/worker/reconciliation/$recordId': {
+      id: '/_worker/worker/reconciliation/$recordId'
+      path: '/worker/reconciliation/$recordId'
+      fullPath: '/worker/reconciliation/$recordId'
+      preLoaderRoute: typeof WorkerWorkerReconciliationRecordIdRouteImport
+      parentRoute: typeof WorkerRouteRoute
+    }
   }
 }
 
@@ -364,6 +404,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedWorkersRoute: typeof AuthenticatedWorkersRoute
   AuthenticatedProjectsProjectIdRoute: typeof AuthenticatedProjectsProjectIdRoute
+  AuthenticatedReconciliationRecordIdRoute: typeof AuthenticatedReconciliationRecordIdRoute
   AuthenticatedProjectsIndexRoute: typeof AuthenticatedProjectsIndexRoute
 }
 
@@ -375,6 +416,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedWorkersRoute: AuthenticatedWorkersRoute,
   AuthenticatedProjectsProjectIdRoute: AuthenticatedProjectsProjectIdRoute,
+  AuthenticatedReconciliationRecordIdRoute:
+    AuthenticatedReconciliationRecordIdRoute,
   AuthenticatedProjectsIndexRoute: AuthenticatedProjectsIndexRoute,
 }
 
@@ -386,6 +429,7 @@ interface WorkerRouteRouteChildren {
   WorkerWorkerEarningsRoute: typeof WorkerWorkerEarningsRoute
   WorkerWorkerProfileRoute: typeof WorkerWorkerProfileRoute
   WorkerWorkerIndexRoute: typeof WorkerWorkerIndexRoute
+  WorkerWorkerReconciliationRecordIdRoute: typeof WorkerWorkerReconciliationRecordIdRoute
 }
 
 const WorkerRouteRouteChildren: WorkerRouteRouteChildren = {
@@ -393,6 +437,8 @@ const WorkerRouteRouteChildren: WorkerRouteRouteChildren = {
   WorkerWorkerEarningsRoute: WorkerWorkerEarningsRoute,
   WorkerWorkerProfileRoute: WorkerWorkerProfileRoute,
   WorkerWorkerIndexRoute: WorkerWorkerIndexRoute,
+  WorkerWorkerReconciliationRecordIdRoute:
+    WorkerWorkerReconciliationRecordIdRoute,
 }
 
 const WorkerRouteRouteWithChildren = WorkerRouteRoute._addFileChildren(

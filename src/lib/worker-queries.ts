@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { friendlyError, workerReportSchema } from "@/lib/karya";
 import { z } from "zod";
+import { submitIndependentReport } from "./reconciliation";
 
 /** The signed-in worker's own records; RLS limits rows to workers linked to this account. */
 export const myWorkerQuery = () =>
@@ -29,7 +30,7 @@ export const workerWorkspaceQuery = (page = 0) => queryOptions({queryKey: ["work
   if (error) throw new Error("Could not load your work records. Check your connection and try again.");
   return workspaceSchema.parse(data);
 }});
-const historyRowSchema = z.object({id: z.string(), kind: z.enum(["report", "receipt", "payment"]), created_at: z.string(), work_date: z.string(), project_id: z.string(), worker_id: z.string(), project_name: z.string(), attendance: z.string().nullable(), hours: z.number().nullable(), overtime_hours: z.number().nullable(), tasks: z.string(), amount: z.number().nullable(), source: z.string(), status: z.string().nullable()});
+const historyRowSchema = z.object({id: z.string(), kind: z.enum(["report", "receipt", "payment"]), created_at: z.string(), work_date: z.string(), project_id: z.string(), worker_id: z.string(), project_name: z.string(), attendance: z.string().nullable(), hours: z.number().nullable(), overtime_hours: z.number().nullable(), tasks: z.string(), amount: z.number().nullable(), source: z.string(), status: z.string().nullable(), reconciliation_id: z.string().nullable().optional()});
 export type WorkerHistoryRow = z.infer<typeof historyRowSchema>;
 export type WorkerHistoryKind = "all" | "report" | "receipt" | "payment" | "notification";
 export const workerHistoryQuery = (kind: WorkerHistoryKind = "all", page = 0) => queryOptions({queryKey: ["worker", "history", kind, page], queryFn: async () => {
@@ -38,8 +39,5 @@ export const workerHistoryQuery = (kind: WorkerHistoryKind = "all", page = 0) =>
   return z.object({count: z.number(), rows: z.array(historyRowSchema)}).parse(data);
 }});
 export async function saveWorkerReport(input: unknown) {
-  const report = workerReportSchema.parse(input);
-  const {data, error} = await supabase.rpc("submit_worker_report", {_submission_id: report.submission_id, _worker_id: report.worker_id, _project_id: report.project_id, _work_date: report.work_date, _attendance: report.attendance, _hours: report.hours, _overtime: report.overtime_hours, _tasks: report.tasks});
-  if (error) throw new Error(error.code === "22023" ? error.message : "Your report could not be confirmed as saved. Keep these details and retry when connected.");
-  return z.object({id: z.string(), created_at: z.string(), replayed: z.boolean()}).parse(data);
+  return submitIndependentReport(input);
 }

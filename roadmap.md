@@ -1,4 +1,5 @@
 # KARYA roadmap
+- [x] Two-sided reconciliation: independent supervisor reports, exact comparisons, versioned corrections, clarifications, two-party confirmation, audited receipts and separate-account verification
 - [x] Multilingual voice assistant: reusable browser speech service, guided field capture, spoken review, explicit confirmation, safe fallbacks and tests
 - [ ] Real-device microphone/voice checks on mobile Safari and Android browsers (requires physical devices; automated browser recognition was mocked)
 - [x] Worker daily experience: private project summaries, attendance/voice review, earnings, receipts, notifications and safe retries
@@ -9,8 +10,8 @@
 - [x] Worker home and profile
 - [ ] Email domain + code-only email templates (waits on user setting up a sender domain)
 - [x] Worker attendance/work reports: voice review + typed input, 4 languages, offline drafts and safe retry
-- [ ] Supervisor daily work reporting and two-party clarification/confirmation
-- [ ] Reconciliation of differences and shared work receipts
+- [x] Supervisor daily work reporting and two-party clarification/confirmation
+- [x] Reconciliation of differences and shared work receipts
 - [x] Supervisor financial records, wage payment entry against confirmed receipts, and read-only history
 - [x] Design system: midnight/mint glass theme, light theme toggle, status pill, mobile bottom nav + collapsible desktop sidebar
 - [x] History, Financial Analytics, Notifications, Settings pages
