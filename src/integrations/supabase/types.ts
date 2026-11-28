@@ -14,6 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
+      financial_records: {
+        Row: {
+          amount: number
+          created_at: string
+          description: string
+          id: string
+          kind: string
+          project_id: string
+          receipt_id: string | null
+          recorded_on: string
+          supervisor_id: string
+          worker_id: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          description: string
+          id?: string
+          kind: string
+          project_id: string
+          receipt_id?: string | null
+          recorded_on: string
+          supervisor_id?: string
+          worker_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          description?: string
+          id?: string
+          kind?: string
+          project_id?: string
+          receipt_id?: string | null
+          recorded_on?: string
+          supervisor_id?: string
+          worker_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financial_records_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project_summaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financial_records_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financial_records_receipt_id_fkey"
+            columns: ["receipt_id"]
+            isOneToOne: false
+            referencedRelation: "work_receipts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financial_records_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "worker_summaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financial_records_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invitations: {
         Row: {
           created_at: string
@@ -47,6 +122,52 @@ export type Database = {
             foreignKeyName: "invitations_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
+            referencedRelation: "project_summaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invitations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_activity: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          project_id: string
+          supervisor_id: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          id?: string
+          project_id: string
+          supervisor_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          project_id?: string
+          supervisor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_activity_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project_summaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_activity_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
             referencedRelation: "projects"
             referencedColumns: ["id"]
           },
@@ -76,7 +197,21 @@ export type Database = {
             foreignKeyName: "project_workers_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
+            referencedRelation: "project_summaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_workers_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_workers_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "worker_summaries"
             referencedColumns: ["id"]
           },
           {
@@ -90,30 +225,60 @@ export type Database = {
       }
       projects: {
         Row: {
+          budget: number | null
           created_at: string
+          end_date: string | null
+          expected_revenue: number | null
           id: string
           location: string
           name: string
+          projected_other_cost: number | null
+          projected_wage_cost: number | null
           start_date: string | null
           status: string
           supervisor_id: string
         }
         Insert: {
+          budget?: number | null
           created_at?: string
+          end_date?: string | null
+          expected_revenue?: number | null
           id?: string
           location?: string
           name: string
+          projected_other_cost?: number | null
+          projected_wage_cost?: number | null
           start_date?: string | null
           status?: string
           supervisor_id?: string
         }
         Update: {
+          budget?: number | null
           created_at?: string
+          end_date?: string | null
+          expected_revenue?: number | null
           id?: string
           location?: string
           name?: string
+          projected_other_cost?: number | null
+          projected_wage_cost?: number | null
           start_date?: string | null
           status?: string
+          supervisor_id?: string
+        }
+        Relationships: []
+      }
+      supervisor_preferences: {
+        Row: {
+          preferred_language: string
+          supervisor_id: string
+        }
+        Insert: {
+          preferred_language?: string
+          supervisor_id?: string
+        }
+        Update: {
+          preferred_language?: string
           supervisor_id?: string
         }
         Relationships: []
@@ -138,6 +303,148 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      work_receipts: {
+        Row: {
+          attendance: string
+          created_at: string
+          earned_wages: number
+          hours: number
+          id: string
+          project_id: string
+          supervisor_confirmed_at: string
+          supervisor_id: string
+          tasks: string
+          work_date: string
+          worker_confirmed_at: string
+          worker_id: string
+        }
+        Insert: {
+          attendance: string
+          created_at?: string
+          earned_wages: number
+          hours: number
+          id?: string
+          project_id: string
+          supervisor_confirmed_at: string
+          supervisor_id: string
+          tasks?: string
+          work_date: string
+          worker_confirmed_at: string
+          worker_id: string
+        }
+        Update: {
+          attendance?: string
+          created_at?: string
+          earned_wages?: number
+          hours?: number
+          id?: string
+          project_id?: string
+          supervisor_confirmed_at?: string
+          supervisor_id?: string
+          tasks?: string
+          work_date?: string
+          worker_confirmed_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_receipts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project_summaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_receipts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_receipts_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "worker_summaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_receipts_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      work_reports: {
+        Row: {
+          attendance: string
+          created_at: string
+          hours: number
+          id: string
+          project_id: string
+          source: string
+          supervisor_id: string
+          tasks: string
+          work_date: string
+          worker_id: string
+        }
+        Insert: {
+          attendance: string
+          created_at?: string
+          hours: number
+          id?: string
+          project_id: string
+          source: string
+          supervisor_id: string
+          tasks?: string
+          work_date: string
+          worker_id: string
+        }
+        Update: {
+          attendance?: string
+          created_at?: string
+          hours?: number
+          id?: string
+          project_id?: string
+          source?: string
+          supervisor_id?: string
+          tasks?: string
+          work_date?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_reports_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project_summaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_reports_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_reports_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "worker_summaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_reports_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       workers: {
         Row: {
@@ -180,7 +487,54 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      project_summaries: {
+        Row: {
+          actual_result: number | null
+          actual_wage_expense: number | null
+          budget: number | null
+          confirmed_attendance: number | null
+          created_at: string | null
+          end_date: string | null
+          expected_revenue: number | null
+          id: string | null
+          location: string | null
+          name: string | null
+          other_expense: number | null
+          pending_confirmations: number | null
+          pending_reconciliation: number | null
+          pending_wages: number | null
+          projected_other_cost: number | null
+          projected_result: number | null
+          projected_wage_cost: number | null
+          revenue: number | null
+          start_date: string | null
+          status: string | null
+          supervisor_id: string | null
+          wage_paid: number | null
+          worker_count: number | null
+        }
+        Relationships: []
+      }
+      worker_summaries: {
+        Row: {
+          access_confirmed: boolean | null
+          attendance_date: string | null
+          created_at: string | null
+          daily_rate: number | null
+          earned_wages: number | null
+          email: string | null
+          full_name: string | null
+          id: string | null
+          latest_attendance: string | null
+          pending_wages: number | null
+          preferred_language: string | null
+          project_ids: string[] | null
+          project_names: string[] | null
+          supervisor_id: string | null
+          trade: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {
@@ -191,6 +545,7 @@ export type Database = {
         Returns: boolean
       }
       my_worker_ids: { Args: never; Returns: string[] }
+      supervisor_totals: { Args: never; Returns: Json }
     }
     Enums: {
       app_role: "supervisor" | "worker"

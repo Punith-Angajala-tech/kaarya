@@ -9,3 +9,4 @@
 - [x] Design system: midnight/mint glass theme, light theme toggle, status pill, mobile bottom nav + collapsible desktop sidebar
 - [ ] History, Financial Analytics, Notifications, Settings pages (nav items added when each page exists)
 - [ ] Voice assistant + waveform (with worker reporting)
+- [ ] Supervisor workspace: persisted financial summaries, ongoing projects, project record views, filtered history/workers, analytics, notifications and settings

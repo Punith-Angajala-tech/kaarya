@@ -29,6 +29,13 @@
       "when": 1795850535187,
       "tag": "0003_karya_protect_worker_link",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795852112833,
+      "tag": "0004_supervisor_workspace_records",
+      "breakpoints": true
     }
   ]
 }
