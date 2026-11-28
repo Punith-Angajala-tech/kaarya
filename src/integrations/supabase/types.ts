@@ -14,7 +14,108 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      project_workers: {
+        Row: {
+          created_at: string
+          project_id: string
+          supervisor_id: string
+          worker_id: string
+        }
+        Insert: {
+          created_at?: string
+          project_id: string
+          supervisor_id?: string
+          worker_id: string
+        }
+        Update: {
+          created_at?: string
+          project_id?: string
+          supervisor_id?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_workers_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_workers_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          created_at: string
+          id: string
+          location: string
+          name: string
+          start_date: string | null
+          status: string
+          supervisor_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          location?: string
+          name: string
+          start_date?: string | null
+          status?: string
+          supervisor_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          location?: string
+          name?: string
+          start_date?: string | null
+          status?: string
+          supervisor_id?: string
+        }
+        Relationships: []
+      }
+      workers: {
+        Row: {
+          created_at: string
+          daily_rate: number
+          email: string
+          full_name: string
+          id: string
+          phone: string
+          preferred_language: string
+          supervisor_id: string
+          trade: string
+        }
+        Insert: {
+          created_at?: string
+          daily_rate: number
+          email: string
+          full_name: string
+          id?: string
+          phone?: string
+          preferred_language?: string
+          supervisor_id?: string
+          trade?: string
+        }
+        Update: {
+          created_at?: string
+          daily_rate?: number
+          email?: string
+          full_name?: string
+          id?: string
+          phone?: string
+          preferred_language?: string
+          supervisor_id?: string
+          trade?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

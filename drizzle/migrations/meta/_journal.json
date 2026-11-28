@@ -1,5 +1,13 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795849881923,
+      "tag": "0000_karya_supervisor_core",
+      "breakpoints": true
+    }
+  ]
 }

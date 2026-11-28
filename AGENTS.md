@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## KARYA project rules
+- Backend is Lovable Cloud (Supabase) with TanStack Start, not the Express/Prisma/Docker stack in the original spec: the platform runs this stack only.
+- Supervisor sign-in is email one-time code (signInWithOtp + verifyOtp); no passwords, per the spec.
+- Supervisor data is owner-scoped by `supervisor_id = auth.uid()` RLS; reads/writes go through the browser client so RLS enforces isolation.
+- Signed-in pages live under `src/routes/_authenticated/` (client-only gate).
+- Shared query options and zod schemas live in `src/lib/karya.ts`.
