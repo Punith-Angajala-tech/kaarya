@@ -22,6 +22,7 @@ Built for the **Scaler × Wispr Flow Hackathon (Round 2)**.
 - [Local development](#local-development)
 - [Docker](#docker)
 - [Testing](#testing)
+- [Continuous integration](#continuous-integration)
 - [Security and privacy](#security-and-privacy)
 - [Implemented vs roadmap](#implemented-vs-roadmap)
 - [Hackathon context](#hackathon-context)
@@ -251,6 +252,17 @@ bun run build    # production build
 ```
 
 Suites cover finance formulas, reconciliation schemas, OTP controls, invitation policy, name matching, speech handling, worker reporting, guest isolation and routing. Browser audit scripts in `src/test/audit/` exercise worker removal, security probes, responsiveness and performance using isolated fixtures. Details: [`docs/testing.md`](docs/testing.md).
+
+## Continuous integration
+
+GitHub Actions runs on pushes and pull requests to `main`:
+
+- Unit tests and production build using locked Bun dependencies.
+- Docker Compose configuration validation with no `.env`.
+- Docker image build and container startup, followed by HTTP checks for the landing page and `/explore`.
+- The Docker job removes the repository's tracked root `.env` in its isolated runner before building. No real backend credentials are required for this smoke test.
+
+See [`.github/workflows/karya-verification.yml`](.github/workflows/karya-verification.yml) and the [deployment verification notes](docs/deployment.md). A green workflow run is the evidence for CI checks; local Compose parsing alone is not evidence of a successful image build.
 
 ## Security and privacy
 
