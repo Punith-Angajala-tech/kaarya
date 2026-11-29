@@ -1,7 +1,8 @@
 # KARYA local evaluation image.
 # The app's database, sign-in and server data live on the managed Lovable Cloud backend,
 # so this container runs only the web application and connects to that backend with
-# the publishable (browser-safe) keys supplied through .env. No database runs locally.
+# the publishable (browser-safe) keys from an optional .env. Without it the guest demo still runs.
+# It runs the Vite server because the production build targets Lovable's edge host, not Node.
 FROM oven/bun:1.2-alpine AS deps
 WORKDIR /app
 COPY package.json bun.lock bunfig.toml ./

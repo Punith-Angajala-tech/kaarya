@@ -232,8 +232,8 @@ Troubleshooting: a blank page usually means missing `VITE_SUPABASE_*` values; si
 ## Docker
 
 ```bash
-cp .env.example .env   # fill in backend values
-docker compose up --build
+docker compose up --build   # works without .env: guest demo at /explore
+# optional: cp .env.example .env and fill in backend values for sign-in and saved records
 # open http://localhost:8080
 docker compose down    # stop and remove the container
 ```

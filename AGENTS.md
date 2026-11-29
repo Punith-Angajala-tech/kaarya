@@ -63,3 +63,5 @@ use the editor.
 - Worker record policies and DTOs use caller-scoped current assignment checks; worker mutations lock the assignment row so removal cannot race a later save or confirmation.
 - Keep the former invitation-email endpoint authenticated but inert for old callers; invitation creation retains copyable links without importing outbound email code.
 - Keep guest screens under /explore with literal sample data and a local unauthenticated context; never import real queries or mutations, so demo navigation cannot access production records.
+
+- Root auth listener and /auth skip backend calls when VITE backend values are absent, because Docker evaluation must start the guest demo without a .env.

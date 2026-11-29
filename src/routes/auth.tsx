@@ -1,4 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { hasBackendConfig, BACKEND_MISSING_MESSAGE } from "@/lib/backend-config";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ensureSupervisor } from "@/lib/access.functions";
@@ -54,6 +55,7 @@ function AuthPage() {
 
   useEffect(() => {
     void run(async () => {
+      if (!hasBackendConfig()) return;
       try {
         const { data } = await supabase.auth.getSession();
         if (data.session) await finishSignIn();
@@ -108,6 +110,12 @@ function AuthPage() {
     <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-16">
       <DynamicIsland />
       <div className="w-full max-w-sm">
+        {!hasBackendConfig() && (
+          <p role="alert" className="mb-6 rounded-xl border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+            {BACKEND_MISSING_MESSAGE}{" "}
+            <Link to="/explore" className="font-medium text-primary underline-offset-4 hover:underline">Open the demo</Link>
+          </p>
+        )}
         <div className="mb-8 flex justify-center">
           <KaryaWordmark />
         </div>

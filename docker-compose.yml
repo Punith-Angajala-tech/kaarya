@@ -1,12 +1,14 @@
 # Starts the KARYA web app on http://localhost:8080.
 # Data, sign-in codes and server functions are provided by the managed Lovable Cloud backend
-# configured in .env; there is intentionally no local database or mail container.
+# when .env is present. Without .env the app still starts and the guest demo (/explore) works;
+# sign-in and saved records then show a "backend not configured" notice. No local database.
 services:
   web:
     build: .
     image: karya-web:local
     env_file:
-      - .env
+      - path: .env
+        required: false
     ports:
       - "8080:8080"
     restart: unless-stopped
