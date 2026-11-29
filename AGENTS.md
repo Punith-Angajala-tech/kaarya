@@ -62,3 +62,4 @@ use the editor.
 - Audit browser harnesses use isolated fixtures and external session files; never commit tokens or browser sessions, because evidence must not expose credentials.
 - Worker record policies and DTOs use caller-scoped current assignment checks; worker mutations lock the assignment row so removal cannot race a later save or confirmation.
 - Keep the former invitation-email endpoint authenticated but inert for old callers; invitation creation retains copyable links without importing outbound email code.
+- Keep guest screens under /explore with literal sample data and a local unauthenticated context; never import real queries or mutations, so demo navigation cannot access production records.

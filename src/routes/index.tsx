@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ClipboardCheck, Mic, Scale, ShieldCheck } from "lucide-react";
+import { ClipboardCheck, Compass, Mic, Scale, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { WelcomePopup } from "@/components/karya/welcome-popup";
 import { KaryaWordmark } from "@/components/karya/logo";
 import { Button } from "@/components/ui/button";
 
@@ -24,13 +26,21 @@ const steps = [
 ];
 
 function Index() {
+  const [welcome, setWelcome] = useState(false);
+  useEffect(() => {
+    try {
+      if (!sessionStorage.getItem("karya-welcome-seen")) {
+        sessionStorage.setItem("karya-welcome-seen", "1");
+        setWelcome(true);
+      }
+    } catch { setWelcome(true); }
+  }, []);
   return (
     <div className="min-h-dvh overflow-x-hidden">
+      <WelcomePopup open={welcome} onOpenChange={setWelcome} />
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-5">
         <KaryaWordmark />
-        <Button asChild variant="outline" className="min-h-11">
-          <Link to="/auth">Supervisor sign in</Link>
-        </Button>
+        <Button variant="outline" className="min-h-11" onClick={() => setWelcome(true)}><Compass /> Explore</Button>
       </header>
 
       <main>
@@ -50,6 +60,7 @@ function Index() {
               <Button asChild size="lg" className="min-h-12">
                 <Link to="/auth">Start as a supervisor</Link>
               </Button>
+              <Button asChild variant="outline" size="lg" className="min-h-12"><Link to="/explore"><Compass /> Explore Without Login</Link></Button>
             </div>
             <p className="mt-4 text-sm text-muted-foreground">
               Worker? <Link to="/join" className="text-primary underline">Join with your invitation</Link>

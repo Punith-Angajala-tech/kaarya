@@ -105,6 +105,11 @@
   --glass-border: oklch(1 0 0 / 0.7);
   --island: oklch(0.16 0.015 260);
   --island-foreground: oklch(0.92 0.025 255);
+  --island-highlight: oklch(1 0 0 / 0.16);
+  --island-border: oklch(1 0 0 / 0.12);
+  --island-shadow: 0 8px 24px oklch(0 0 0 / 0.35), inset 0 1px 0 var(--island-highlight), inset 0 -1px 0 oklch(0 0 0 / 0.45);
+  --island-expanded-shadow: 0 16px 44px oklch(0 0 0 / 0.5), inset 0 1px 0 var(--island-highlight), inset 0 -1px 0 oklch(0 0 0 / 0.6);
+  --island-surface: linear-gradient(170deg, oklch(1 0 0 / 0.07), transparent 45%), linear-gradient(var(--island), var(--island));
   --shadow-soft: 0 1px 2px oklch(0.2 0.02 260 / 0.06), 0 12px 32px -12px oklch(0.2 0.02 260 / 0.18);
   --gradient-page: radial-gradient(80% 50% at 50% -10%, oklch(0.9 0.05 165 / 0.6), transparent 70%);
   --chart-1: oklch(0.52 0.11 165);
@@ -173,6 +178,21 @@
   backdrop-filter: blur(18px) saturate(1.4);
   box-shadow: var(--shadow-soft);
 }
+
+@utility island-glass {
+  background: var(--island-surface);
+  border: 1px solid var(--island-border);
+  color: var(--island-foreground);
+  backdrop-filter: blur(24px) saturate(1.25);
+  box-shadow: var(--island-shadow);
+}
+
+.island-glass[data-expanded="true"] { box-shadow: var(--island-expanded-shadow); }
+.welcome-popup { backdrop-filter: blur(24px); }
+.demo-progress { appearance: none; border-radius: 4px; overflow: hidden; background: var(--muted); }
+.demo-progress::-webkit-progress-bar { background: var(--muted); }
+.demo-progress::-webkit-progress-value { background: var(--primary); }
+.demo-progress::-moz-progress-bar { background: var(--primary); }
 
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);

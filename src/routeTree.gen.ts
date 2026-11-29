@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as WorkerRouteRouteImport } from './routes/_worker/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ExploreRouteRouteImport } from './routes/explore/route'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -20,6 +21,8 @@ import { Route as AuthenticatedHistoryRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedWorkersRouteImport } from './routes/_authenticated/workers'
+import { Route as ExploreIndexRouteImport } from './routes/explore/index'
+import { Route as ExploreRoleRouteRouteImport } from './routes/explore/$role/route'
 import { Route as AuthenticatedProjectsIndexRouteImport } from './routes/_authenticated/projects.index'
 import { Route as AuthenticatedProjectsProjectIdRouteImport } from './routes/_authenticated/projects.$projectId'
 import { Route as AuthenticatedReconciliationRecordIdRouteImport } from './routes/_authenticated/reconciliation.$recordId'
@@ -28,6 +31,15 @@ import { Route as WorkerWorkerAttendanceRouteImport } from './routes/_worker/wor
 import { Route as WorkerWorkerEarningsRouteImport } from './routes/_worker/worker.earnings'
 import { Route as WorkerWorkerNotificationsRouteImport } from './routes/_worker/worker.notifications'
 import { Route as WorkerWorkerProfileRouteImport } from './routes/_worker/worker.profile'
+import { Route as ExploreRoleIndexRouteImport } from './routes/explore/$role/index'
+import { Route as ExploreRoleAnalyticsRouteImport } from './routes/explore/$role/analytics'
+import { Route as ExploreRoleAttendanceRouteImport } from './routes/explore/$role/attendance'
+import { Route as ExploreRoleEarningsRouteImport } from './routes/explore/$role/earnings'
+import { Route as ExploreRoleHistoryRouteImport } from './routes/explore/$role/history'
+import { Route as ExploreRoleProfileRouteImport } from './routes/explore/$role/profile'
+import { Route as ExploreRoleProjectsRouteImport } from './routes/explore/$role/projects'
+import { Route as ExploreRoleReconciliationRouteImport } from './routes/explore/$role/reconciliation'
+import { Route as ExploreRoleWorkersRouteImport } from './routes/explore/$role/workers'
 import { Route as WorkerWorkerReconciliationRecordIdRouteImport } from './routes/_worker/worker.reconciliation.$recordId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -46,6 +58,11 @@ const WorkerRouteRoute = WorkerRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExploreRouteRoute = ExploreRouteRouteImport.update({
+  id: '/explore',
+  path: '/explore',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JoinRoute = JoinRouteImport.update({
@@ -83,6 +100,16 @@ const AuthenticatedWorkersRoute = AuthenticatedWorkersRouteImport.update({
   id: '/workers',
   path: '/workers',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ExploreIndexRoute = ExploreIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ExploreRouteRoute,
+} as any)
+const ExploreRoleRouteRoute = ExploreRoleRouteRouteImport.update({
+  id: '/$role',
+  path: '/$role',
+  getParentRoute: () => ExploreRouteRoute,
 } as any)
 const AuthenticatedProjectsIndexRoute =
   AuthenticatedProjectsIndexRouteImport.update({
@@ -128,6 +155,52 @@ const WorkerWorkerProfileRoute = WorkerWorkerProfileRouteImport.update({
   path: '/worker/profile',
   getParentRoute: () => WorkerRouteRoute,
 } as any)
+const ExploreRoleIndexRoute = ExploreRoleIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ExploreRoleRouteRoute,
+} as any)
+const ExploreRoleAnalyticsRoute = ExploreRoleAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => ExploreRoleRouteRoute,
+} as any)
+const ExploreRoleAttendanceRoute = ExploreRoleAttendanceRouteImport.update({
+  id: '/attendance',
+  path: '/attendance',
+  getParentRoute: () => ExploreRoleRouteRoute,
+} as any)
+const ExploreRoleEarningsRoute = ExploreRoleEarningsRouteImport.update({
+  id: '/earnings',
+  path: '/earnings',
+  getParentRoute: () => ExploreRoleRouteRoute,
+} as any)
+const ExploreRoleHistoryRoute = ExploreRoleHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => ExploreRoleRouteRoute,
+} as any)
+const ExploreRoleProfileRoute = ExploreRoleProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => ExploreRoleRouteRoute,
+} as any)
+const ExploreRoleProjectsRoute = ExploreRoleProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => ExploreRoleRouteRoute,
+} as any)
+const ExploreRoleReconciliationRoute =
+  ExploreRoleReconciliationRouteImport.update({
+    id: '/reconciliation',
+    path: '/reconciliation',
+    getParentRoute: () => ExploreRoleRouteRoute,
+  } as any)
+const ExploreRoleWorkersRoute = ExploreRoleWorkersRouteImport.update({
+  id: '/workers',
+  path: '/workers',
+  getParentRoute: () => ExploreRoleRouteRoute,
+} as any)
 const WorkerWorkerReconciliationRecordIdRoute =
   WorkerWorkerReconciliationRecordIdRouteImport.update({
     id: '/worker/reconciliation/$recordId',
@@ -137,22 +210,34 @@ const WorkerWorkerReconciliationRecordIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/explore': typeof ExploreRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/join': typeof JoinRoute
+  '/explore/$role': typeof ExploreRoleRouteRouteWithChildren
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/history': typeof AuthenticatedHistoryRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/workers': typeof AuthenticatedWorkersRoute
+  '/explore/': typeof ExploreIndexRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
   '/reconciliation/$recordId': typeof AuthenticatedReconciliationRecordIdRoute
   '/worker/attendance': typeof WorkerWorkerAttendanceRoute
   '/worker/earnings': typeof WorkerWorkerEarningsRoute
   '/worker/notifications': typeof WorkerWorkerNotificationsRoute
   '/worker/profile': typeof WorkerWorkerProfileRoute
+  '/explore/$role/analytics': typeof ExploreRoleAnalyticsRoute
+  '/explore/$role/attendance': typeof ExploreRoleAttendanceRoute
+  '/explore/$role/earnings': typeof ExploreRoleEarningsRoute
+  '/explore/$role/history': typeof ExploreRoleHistoryRoute
+  '/explore/$role/profile': typeof ExploreRoleProfileRoute
+  '/explore/$role/projects': typeof ExploreRoleProjectsRoute
+  '/explore/$role/reconciliation': typeof ExploreRoleReconciliationRoute
+  '/explore/$role/workers': typeof ExploreRoleWorkersRoute
   '/projects/': typeof AuthenticatedProjectsIndexRoute
   '/worker/': typeof WorkerWorkerIndexRoute
+  '/explore/$role/': typeof ExploreRoleIndexRoute
   '/worker/reconciliation/$recordId': typeof WorkerWorkerReconciliationRecordIdRoute
 }
 export interface FileRoutesByTo {
@@ -165,14 +250,24 @@ export interface FileRoutesByTo {
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/workers': typeof AuthenticatedWorkersRoute
+  '/explore': typeof ExploreIndexRoute
   '/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
   '/reconciliation/$recordId': typeof AuthenticatedReconciliationRecordIdRoute
   '/worker/attendance': typeof WorkerWorkerAttendanceRoute
   '/worker/earnings': typeof WorkerWorkerEarningsRoute
   '/worker/notifications': typeof WorkerWorkerNotificationsRoute
   '/worker/profile': typeof WorkerWorkerProfileRoute
+  '/explore/$role/analytics': typeof ExploreRoleAnalyticsRoute
+  '/explore/$role/attendance': typeof ExploreRoleAttendanceRoute
+  '/explore/$role/earnings': typeof ExploreRoleEarningsRoute
+  '/explore/$role/history': typeof ExploreRoleHistoryRoute
+  '/explore/$role/profile': typeof ExploreRoleProfileRoute
+  '/explore/$role/projects': typeof ExploreRoleProjectsRoute
+  '/explore/$role/reconciliation': typeof ExploreRoleReconciliationRoute
+  '/explore/$role/workers': typeof ExploreRoleWorkersRoute
   '/projects': typeof AuthenticatedProjectsIndexRoute
   '/worker': typeof WorkerWorkerIndexRoute
+  '/explore/$role': typeof ExploreRoleIndexRoute
   '/worker/reconciliation/$recordId': typeof WorkerWorkerReconciliationRecordIdRoute
 }
 export interface FileRoutesById {
@@ -180,44 +275,68 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/_worker': typeof WorkerRouteRouteWithChildren
+  '/explore': typeof ExploreRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/join': typeof JoinRoute
+  '/explore/$role': typeof ExploreRoleRouteRouteWithChildren
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/history': typeof AuthenticatedHistoryRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/workers': typeof AuthenticatedWorkersRoute
+  '/explore/': typeof ExploreIndexRoute
   '/_authenticated/projects/$projectId': typeof AuthenticatedProjectsProjectIdRoute
   '/_authenticated/reconciliation/$recordId': typeof AuthenticatedReconciliationRecordIdRoute
   '/_worker/worker/attendance': typeof WorkerWorkerAttendanceRoute
   '/_worker/worker/earnings': typeof WorkerWorkerEarningsRoute
   '/_worker/worker/notifications': typeof WorkerWorkerNotificationsRoute
   '/_worker/worker/profile': typeof WorkerWorkerProfileRoute
+  '/explore/$role/analytics': typeof ExploreRoleAnalyticsRoute
+  '/explore/$role/attendance': typeof ExploreRoleAttendanceRoute
+  '/explore/$role/earnings': typeof ExploreRoleEarningsRoute
+  '/explore/$role/history': typeof ExploreRoleHistoryRoute
+  '/explore/$role/profile': typeof ExploreRoleProfileRoute
+  '/explore/$role/projects': typeof ExploreRoleProjectsRoute
+  '/explore/$role/reconciliation': typeof ExploreRoleReconciliationRoute
+  '/explore/$role/workers': typeof ExploreRoleWorkersRoute
   '/_authenticated/projects/': typeof AuthenticatedProjectsIndexRoute
   '/_worker/worker/': typeof WorkerWorkerIndexRoute
+  '/explore/$role/': typeof ExploreRoleIndexRoute
   '/_worker/worker/reconciliation/$recordId': typeof WorkerWorkerReconciliationRecordIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/explore'
     | '/auth'
     | '/join'
+    | '/explore/$role'
     | '/analytics'
     | '/dashboard'
     | '/history'
     | '/notifications'
     | '/settings'
     | '/workers'
+    | '/explore/'
     | '/projects/$projectId'
     | '/reconciliation/$recordId'
     | '/worker/attendance'
     | '/worker/earnings'
     | '/worker/notifications'
     | '/worker/profile'
+    | '/explore/$role/analytics'
+    | '/explore/$role/attendance'
+    | '/explore/$role/earnings'
+    | '/explore/$role/history'
+    | '/explore/$role/profile'
+    | '/explore/$role/projects'
+    | '/explore/$role/reconciliation'
+    | '/explore/$role/workers'
     | '/projects/'
     | '/worker/'
+    | '/explore/$role/'
     | '/worker/reconciliation/$recordId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -230,36 +349,58 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/settings'
     | '/workers'
+    | '/explore'
     | '/projects/$projectId'
     | '/reconciliation/$recordId'
     | '/worker/attendance'
     | '/worker/earnings'
     | '/worker/notifications'
     | '/worker/profile'
+    | '/explore/$role/analytics'
+    | '/explore/$role/attendance'
+    | '/explore/$role/earnings'
+    | '/explore/$role/history'
+    | '/explore/$role/profile'
+    | '/explore/$role/projects'
+    | '/explore/$role/reconciliation'
+    | '/explore/$role/workers'
     | '/projects'
     | '/worker'
+    | '/explore/$role'
     | '/worker/reconciliation/$recordId'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/_worker'
+    | '/explore'
     | '/auth'
     | '/join'
+    | '/explore/$role'
     | '/_authenticated/analytics'
     | '/_authenticated/dashboard'
     | '/_authenticated/history'
     | '/_authenticated/notifications'
     | '/_authenticated/settings'
     | '/_authenticated/workers'
+    | '/explore/'
     | '/_authenticated/projects/$projectId'
     | '/_authenticated/reconciliation/$recordId'
     | '/_worker/worker/attendance'
     | '/_worker/worker/earnings'
     | '/_worker/worker/notifications'
     | '/_worker/worker/profile'
+    | '/explore/$role/analytics'
+    | '/explore/$role/attendance'
+    | '/explore/$role/earnings'
+    | '/explore/$role/history'
+    | '/explore/$role/profile'
+    | '/explore/$role/projects'
+    | '/explore/$role/reconciliation'
+    | '/explore/$role/workers'
     | '/_authenticated/projects/'
     | '/_worker/worker/'
+    | '/explore/$role/'
     | '/_worker/worker/reconciliation/$recordId'
   fileRoutesById: FileRoutesById
 }
@@ -267,6 +408,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   WorkerRouteRoute: typeof WorkerRouteRouteWithChildren
+  ExploreRouteRoute: typeof ExploreRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   JoinRoute: typeof JoinRoute
 }
@@ -299,6 +441,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/explore': {
+      id: '/explore'
+      path: '/explore'
+      fullPath: '/explore'
+      preLoaderRoute: typeof ExploreRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/join': {
@@ -349,6 +498,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/workers'
       preLoaderRoute: typeof AuthenticatedWorkersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/explore/': {
+      id: '/explore/'
+      path: '/'
+      fullPath: '/explore/'
+      preLoaderRoute: typeof ExploreIndexRouteImport
+      parentRoute: typeof ExploreRouteRoute
+    }
+    '/explore/$role': {
+      id: '/explore/$role'
+      path: '/$role'
+      fullPath: '/explore/$role'
+      preLoaderRoute: typeof ExploreRoleRouteRouteImport
+      parentRoute: typeof ExploreRouteRoute
     }
     '/_authenticated/projects/': {
       id: '/_authenticated/projects/'
@@ -405,6 +568,69 @@ declare module '@tanstack/react-router' {
       fullPath: '/worker/profile'
       preLoaderRoute: typeof WorkerWorkerProfileRouteImport
       parentRoute: typeof WorkerRouteRoute
+    }
+    '/explore/$role/': {
+      id: '/explore/$role/'
+      path: '/'
+      fullPath: '/explore/$role/'
+      preLoaderRoute: typeof ExploreRoleIndexRouteImport
+      parentRoute: typeof ExploreRoleRouteRoute
+    }
+    '/explore/$role/analytics': {
+      id: '/explore/$role/analytics'
+      path: '/analytics'
+      fullPath: '/explore/$role/analytics'
+      preLoaderRoute: typeof ExploreRoleAnalyticsRouteImport
+      parentRoute: typeof ExploreRoleRouteRoute
+    }
+    '/explore/$role/attendance': {
+      id: '/explore/$role/attendance'
+      path: '/attendance'
+      fullPath: '/explore/$role/attendance'
+      preLoaderRoute: typeof ExploreRoleAttendanceRouteImport
+      parentRoute: typeof ExploreRoleRouteRoute
+    }
+    '/explore/$role/earnings': {
+      id: '/explore/$role/earnings'
+      path: '/earnings'
+      fullPath: '/explore/$role/earnings'
+      preLoaderRoute: typeof ExploreRoleEarningsRouteImport
+      parentRoute: typeof ExploreRoleRouteRoute
+    }
+    '/explore/$role/history': {
+      id: '/explore/$role/history'
+      path: '/history'
+      fullPath: '/explore/$role/history'
+      preLoaderRoute: typeof ExploreRoleHistoryRouteImport
+      parentRoute: typeof ExploreRoleRouteRoute
+    }
+    '/explore/$role/profile': {
+      id: '/explore/$role/profile'
+      path: '/profile'
+      fullPath: '/explore/$role/profile'
+      preLoaderRoute: typeof ExploreRoleProfileRouteImport
+      parentRoute: typeof ExploreRoleRouteRoute
+    }
+    '/explore/$role/projects': {
+      id: '/explore/$role/projects'
+      path: '/projects'
+      fullPath: '/explore/$role/projects'
+      preLoaderRoute: typeof ExploreRoleProjectsRouteImport
+      parentRoute: typeof ExploreRoleRouteRoute
+    }
+    '/explore/$role/reconciliation': {
+      id: '/explore/$role/reconciliation'
+      path: '/reconciliation'
+      fullPath: '/explore/$role/reconciliation'
+      preLoaderRoute: typeof ExploreRoleReconciliationRouteImport
+      parentRoute: typeof ExploreRoleRouteRoute
+    }
+    '/explore/$role/workers': {
+      id: '/explore/$role/workers'
+      path: '/workers'
+      fullPath: '/explore/$role/workers'
+      preLoaderRoute: typeof ExploreRoleWorkersRouteImport
+      parentRoute: typeof ExploreRoleRouteRoute
     }
     '/_worker/worker/reconciliation/$recordId': {
       id: '/_worker/worker/reconciliation/$recordId'
@@ -467,10 +693,52 @@ const WorkerRouteRouteWithChildren = WorkerRouteRoute._addFileChildren(
   WorkerRouteRouteChildren,
 )
 
+interface ExploreRoleRouteRouteChildren {
+  ExploreRoleAnalyticsRoute: typeof ExploreRoleAnalyticsRoute
+  ExploreRoleAttendanceRoute: typeof ExploreRoleAttendanceRoute
+  ExploreRoleEarningsRoute: typeof ExploreRoleEarningsRoute
+  ExploreRoleHistoryRoute: typeof ExploreRoleHistoryRoute
+  ExploreRoleProfileRoute: typeof ExploreRoleProfileRoute
+  ExploreRoleProjectsRoute: typeof ExploreRoleProjectsRoute
+  ExploreRoleReconciliationRoute: typeof ExploreRoleReconciliationRoute
+  ExploreRoleWorkersRoute: typeof ExploreRoleWorkersRoute
+  ExploreRoleIndexRoute: typeof ExploreRoleIndexRoute
+}
+
+const ExploreRoleRouteRouteChildren: ExploreRoleRouteRouteChildren = {
+  ExploreRoleAnalyticsRoute: ExploreRoleAnalyticsRoute,
+  ExploreRoleAttendanceRoute: ExploreRoleAttendanceRoute,
+  ExploreRoleEarningsRoute: ExploreRoleEarningsRoute,
+  ExploreRoleHistoryRoute: ExploreRoleHistoryRoute,
+  ExploreRoleProfileRoute: ExploreRoleProfileRoute,
+  ExploreRoleProjectsRoute: ExploreRoleProjectsRoute,
+  ExploreRoleReconciliationRoute: ExploreRoleReconciliationRoute,
+  ExploreRoleWorkersRoute: ExploreRoleWorkersRoute,
+  ExploreRoleIndexRoute: ExploreRoleIndexRoute,
+}
+
+const ExploreRoleRouteRouteWithChildren =
+  ExploreRoleRouteRoute._addFileChildren(ExploreRoleRouteRouteChildren)
+
+interface ExploreRouteRouteChildren {
+  ExploreRoleRouteRoute: typeof ExploreRoleRouteRouteWithChildren
+  ExploreIndexRoute: typeof ExploreIndexRoute
+}
+
+const ExploreRouteRouteChildren: ExploreRouteRouteChildren = {
+  ExploreRoleRouteRoute: ExploreRoleRouteRouteWithChildren,
+  ExploreIndexRoute: ExploreIndexRoute,
+}
+
+const ExploreRouteRouteWithChildren = ExploreRouteRoute._addFileChildren(
+  ExploreRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   WorkerRouteRoute: WorkerRouteRouteWithChildren,
+  ExploreRouteRoute: ExploreRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   JoinRoute: JoinRoute,
 }

@@ -15,7 +15,8 @@ import { VoiceName } from "@/components/karya/voice-name";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { EmailCode } from "@/components/karya/email-code";
+import { isCompleteOtp, useOtpControls } from "@/lib/otp-controls";
 
 export const Route = createFileRoute("/join")({
   validateSearch: (s: Record<string, unknown>): { invite?: string } =>
@@ -72,6 +73,7 @@ function JoinPage() {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const otp = useOtpControls();
 
   async function doClaim(t: string, workerId: string) {
     setStep("linking");
@@ -136,35 +138,43 @@ function JoinPage() {
     else { setMatches(list); setStep("pick"); }
   }
 
-  async function submitEmail(e: FormEvent) {
-    e.preventDefault();
-    if (busy || !worker) return;
+  async function submitEmail(e?: FormEvent) {
+    e?.preventDefault();
+    if (busy || !worker || !otp.canResend()) return;
     const clean = email.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean)) return setError("Enter a valid email address.");
-    setBusy(true); setError(null); setAppStatus("processing", "Checking email");
-    try {
+    await otp.run(async () => {
+      setBusy(true); setError(null); setAppStatus("processing", "Checking email");
+      try {
       const res = await checkEmail({ data: { token, workerId: worker.id, email: clean } });
       if (!res.ok) { setAppStatus("error"); return setError(REASONS[res.reason] ?? "Could not verify."); }
       setAppStatus("sending-otp");
       sessionStorage.setItem(PENDING, JSON.stringify({ token, workerId: worker.id }));
-      const { error: err } = await supabase.auth.signInWithOtp({ email: clean, options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/join` } });
-      if (err) { setAppStatus("error"); return setError(err.status === 429 ? "Too many codes requested. Wait a minute and try again." : err.message); }
+      const { error: err } = await supabase.auth.signInWithOtp({ email: clean, options: { shouldCreateUser: true } });
+      if (err) { setAppStatus("error"); if (err.status === 429) otp.startCooldown(); return setError(err.status === 429 ? "Too many codes requested. Wait a minute and try again." : err.message); }
+      otp.startCooldown();
+      setCode("");
       setEmail(clean);
       setAppStatus("success", "Code sent");
       setStep("code");
     } catch { setAppStatus("error"); setError("Something went wrong. Please try again."); }
-    finally { setBusy(false); }
+      finally { setBusy(false); }
+    });
   }
 
   async function submitCode(e: FormEvent) {
     e.preventDefault();
     if (busy || !worker) return;
-    if (!/^\d{6}$/.test(code)) return setError("Enter the 6-digit code from your email.");
-    setBusy(true); setError(null); setAppStatus("verifying-otp");
-    const { error: err } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
-    setBusy(false);
-    if (err) { setAppStatus("error"); return setError(err.status === 429 ? "Too many attempts. Wait a minute and request a new code." : "That code is wrong, used or expired. Request a new one."); }
-    await doClaim(token, worker.id);
+    if (!isCompleteOtp(code)) return setError("Enter the 6-digit code from your email.");
+    await otp.run(async () => {
+      setBusy(true); setError(null); setAppStatus("verifying-otp");
+      try {
+        const { error: err } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+        if (err) { setAppStatus("error"); return setError(err.status === 429 ? "Too many attempts. Wait a minute and request a new code." : "That code is wrong, used or expired. Request a new one."); }
+        await doClaim(token, worker.id);
+      } catch { setAppStatus("error"); setError("Could not verify your code. Check your connection and try again."); }
+      finally { setBusy(false); }
+    });
   }
 
   return (
@@ -226,7 +236,7 @@ function JoinPage() {
                 <Label htmlFor="w-email">Registered email</Label>
                 <Input id="w-email" type="email" inputMode="email" autoComplete="email" className="min-h-11" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
-              <Button type="submit" className="min-h-11 w-full" disabled={busy}>{busy && <Loader2 className="animate-spin" />} Send code</Button>
+              <Button type="submit" className="min-h-11 w-full" disabled={busy || otp.remaining > 0}>{busy && <Loader2 className="animate-spin" />} {otp.remaining > 0 ? `Send code in ${otp.remaining}s` : "Send code"}</Button>
               <p className="text-xs text-muted-foreground">No email registered? You can't join this way yet. Ask your supervisor to add your email first.</p>
               <Button type="button" variant="ghost" className="min-h-11 w-full" onClick={() => { setWorker(null); setStep("name"); }}>Not me</Button>
             </form>
@@ -235,10 +245,12 @@ function JoinPage() {
           {step === "code" && (
             <form className="space-y-4" onSubmit={submitCode} noValidate>
               <p className="text-sm text-muted-foreground">Enter the code sent to <span className="font-medium text-foreground">{email}</span>.</p>
-              <InputOTP maxLength={6} value={code} onChange={setCode} inputMode="numeric" autoComplete="one-time-code" containerClassName="w-full justify-center" aria-label="Code">
-                <InputOTPGroup className="w-full">{[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} className="h-12 min-w-0 flex-1 text-lg" />)}</InputOTPGroup>
-              </InputOTP>
+              <EmailCode value={code} onChange={setCode} disabled={busy} />
               <Button type="submit" className="min-h-11 w-full" disabled={busy}>{busy && <Loader2 className="animate-spin" />} Verify and join</Button>
+              <div className="flex flex-wrap justify-between gap-1">
+                <Button type="button" variant="ghost" className="min-h-11" disabled={busy} onClick={() => { sessionStorage.removeItem(PENDING); setStep("email"); setCode(""); setError(null); }}>Change email</Button>
+                <Button type="button" variant="ghost" className="min-h-11 text-primary" disabled={busy || otp.remaining > 0} onClick={() => submitEmail()}>{otp.remaining > 0 ? `Resend in ${otp.remaining}s` : "Resend code"}</Button>
+              </div>
             </form>
           )}
 

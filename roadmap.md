@@ -1,4 +1,9 @@
 # KARYA roadmap
+- [x] Guest exploration: startup welcome, role selection, isolated supervisor/worker sample screens and blocked real operations; browser verified zero private-data requests
+- [x] Email-code interface: shared numeric entry, 60-second resend cooldown, race-safe verification, paste/backspace and provider-error handling; controlled-response browser checks passed
+- [ ] Code-only authentication emails: blocked on owner configuring a sender domain; no custom templates or provider digit-length settings changed, real delivery and successful OTP sign-in remain unverified
+- [x] Centered glass status island: accessible expansion/minimization, reserved space and real-event states; verified at 320/390/768/1440px
+- [x] Guest/auth interface regression verification: 131 tests passed, no guest browser errors, real dashboard remains protected
 - [x] PROMPT 11 audit executed and documented: 121 unit tests, separate-account report/receipt/payment flow, security probes, 120 screen-size cases, latency measurements and verified defect fixes
 - [ ] Release acceptance: actual OTP delivery/verification, physical-mobile voice/keyboard and production startup measurements remain unverified
 - [x] Supervisor registration decision: owner chose to retain open self-registration; worker escalation remains prohibited
