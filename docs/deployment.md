@@ -31,10 +31,16 @@ The container runs the Vite dev server for reliability; the production build tar
 
 ## Environment-file hygiene
 
-`.dockerignore` excludes `.env` and `.env.*` from the image build context while retaining `.env.example`. Lovable blocks changes to `.gitignore` and untracking the root `.env`, because published builds require committed configuration. Both remain unchanged, and `.env.example` remains tracked. Full Git environment-file hygiene is therefore blocked by the platform; the local `.env` copy is preserved and no credentials have been replaced. Never put private credentials in tracked files. Ignoring a file does not remove existing Git history.
+- `.gitignore` now ignores `.env` and `.env.*` while explicitly retaining `.env.example`. This prevents new local environment files from being added accidentally.
+- The root `.env` is still tracked on the current branch. Git ignore rules do **not** untrack files already committed.
+- The current tracked file was inspected: it contains Supabase URL, project ID and publishable-key values; no service-role key was present in that file. Publishable keys are designed for browser use, but the file should still be moved to deployment configuration when the hosted build is confirmed to work without it.
+- The Docker image build context excludes `.env` and `.env.*`; the GitHub Actions Docker job also removes the tracked root `.env` in its isolated checkout before running Compose.
+- Do not put service-role keys, passwords, OTPs, private tokens or worker data in tracked files. Removing a file in a new commit does not erase it from earlier Git history.
 
 ## Verification status
 
-For this compliance update, Docker Compose **v2.24.0** successfully parsed the configuration with `config --quiet` in an isolated directory containing no `.env`. The existing Vitest suite passed **131 tests across 12 files**, and `git diff --check` passed. These checks do not build or start a container.
+The repository now includes [GitHub Actions verification](../.github/workflows/karya-verification.yml), triggered by pushes and pull requests to `main`. It runs the Vitest suite, production build, Compose parsing without `.env`, Docker image build, container startup, and HTTP checks for the home page and `/explore`.
 
-The earlier app-only check without backend values loaded the home page, guest demo and sign-in notice without page errors; it was not a Docker test. Docker startup must not be described as verified until `docker compose up --build` completes successfully and the app responds at http://localhost:8080. No Docker Engine/daemon is available in this environment, so a real image build and startup remain unverified.
+Previously completed checks: Docker Compose **v2.24.0** parsed the Compose configuration with `config --quiet` in an isolated directory without `.env`; **131 tests across 12 files** passed; and `git diff --check` passed. These prior results are separate from the new CI workflow.
+
+**Docker build/startup status:** pending the first successful GitHub Actions run. Do not mark it verified based solely on configuration parsing. Check the Actions tab for the `KARYA verification` workflow and confirm both jobs pass.
