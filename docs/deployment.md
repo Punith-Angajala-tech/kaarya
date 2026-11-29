@@ -31,16 +31,15 @@ The container runs the Vite dev server for reliability; the production build tar
 
 ## Environment-file hygiene
 
-- `.gitignore` now ignores `.env` and `.env.*` while explicitly retaining `.env.example`. This prevents new local environment files from being added accidentally.
-- The root `.env` is still tracked on the current branch. Git ignore rules do **not** untrack files already committed.
-- The current tracked file was inspected: it contains Supabase URL, project ID and publishable-key values; no service-role key was present in that file. Publishable keys are designed for browser use, but the file should still be moved to deployment configuration when the hosted build is confirmed to work without it.
-- The Docker image build context excludes `.env` and `.env.*`; the GitHub Actions Docker job also removes the tracked root `.env` in its isolated checkout before running Compose.
-- Do not put service-role keys, passwords, OTPs, private tokens or worker data in tracked files. Removing a file in a new commit does not erase it from earlier Git history.
+- The root `.env` file is not tracked on the current `main` branch. The placeholder-only `.env.example` is tracked.
+- `.gitignore` excludes `.env` and `.env.*`, while explicitly allowing `.env.example`.
+- The Docker build context excludes local environment files. The GitHub Actions Docker job also verifies startup without a root `.env`.
+- Removing a file in a new commit does not erase earlier Git history. The previously inspected `.env` contained only the Supabase URL, project ID and publishable-key value; no service-role key was found in that file. Do not commit any private credentials in future changes.
+- For local backend-enabled development, copy `.env.example` to `.env` and provide the appropriate values privately. The landing page and guest demo do not require these values.
 
 ## Verification status
 
-The repository now includes [GitHub Actions verification](../.github/workflows/karya-verification.yml), triggered by pushes and pull requests to `main`. It runs the Vitest suite, production build, Compose parsing without `.env`, Docker image build, container startup, and HTTP checks for the home page and `/explore`.
+GitHub Actions runs the repository verification workflow on pushes and pull requests to `main`. It runs the Vitest suite and production build, validates Compose configuration without `.env`, builds the Docker image, starts the container, and checks HTTP responses for the landing page and `/explore`.
 
-Previously completed checks: Docker Compose **v2.24.0** parsed the Compose configuration with `config --quiet` in an isolated directory without `.env`; **131 tests across 12 files** passed; and `git diff --check` passed. These prior results are separate from the new CI workflow.
+The workflow at [`.github/workflows/karya-verification.yml`](../.github/workflows/karya-verification.yml) is the source of truth for automated checks. Check the [Actions tab](https://github.com/Punith-Angajala-tech/kaarya/actions) for the status of the run corresponding to the commit being evaluated. A successful earlier run does not certify a later commit; each new push triggers a new run.
 
-**Docker build/startup status:** pending the first successful GitHub Actions run. Do not mark it verified based solely on configuration parsing. Check the Actions tab for the `KARYA verification` workflow and confirm both jobs pass.
