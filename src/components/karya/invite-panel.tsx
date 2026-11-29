@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { createInvitation } from "@/lib/access.functions";
 import { setAppStatus } from "@/lib/app-status";
 import { friendlyError } from "@/lib/karya";
+import { deliverSavedInvitations,notifySavedSource } from "@/lib/notifications";
 import { Button } from "@/components/ui/button";
 
 export function InvitePanel({ projectId, active }: { projectId: string; active: boolean }) {
@@ -31,6 +32,9 @@ export function InvitePanel({ projectId, active }: { projectId: string; active: 
     onSuccess: async (res) => {
       setLink(`${window.location.origin}/join?invite=${encodeURIComponent(res.token)}`);
       setLinkId(res.invitationId);
+      void notifySavedSource("invitation",res.invitationId);
+      void deliverSavedInvitations(res.invitationId,res.token);
+      void qc.invalidateQueries({queryKey:["notifications"]});
       await qc.invalidateQueries({ queryKey: key });
       setAppStatus("success", "Invitation ready");
     },
@@ -41,6 +45,7 @@ export function InvitePanel({ projectId, active }: { projectId: string; active: 
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("invitations").update({ revoked_at: new Date().toISOString() }).eq("id", id);
       if (error) throw new Error(friendlyError(error));
+      void notifySavedSource("invitation",id);
     },
     onSuccess: async (_, id) => { if (id === linkId) { setLink(null); setLinkId(null); } await qc.invalidateQueries({ queryKey: key }); setAppStatus("success", "Invitation revoked"); },
     onError: (e: Error) => { setAppStatus("error"); toast.error(e.message); },

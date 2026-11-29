@@ -10,6 +10,7 @@ import { workerWorkspaceQuery } from "@/lib/worker-queries";
 import { WorkerLanguageProvider, WorkerLanguageSelect, useWorkerLanguage } from "@/components/karya/worker-context";
 import { WorkspaceError } from "@/components/karya/workspace";
 import { LoadingSkeleton } from "@/components/karya/glass";
+import { NotificationBell,useNotificationRealtime } from "@/components/karya/notification-centre";
 
 export const Route = createFileRoute("/_worker")({
   ssr: false,
@@ -37,7 +38,9 @@ const NAV = [
 function WorkerLayout() { return <WorkerLanguageProvider><WorkerShell/></WorkerLanguageProvider>; }
 
 function WorkerShell() {
-  const {t} = useWorkerLanguage();
+  const {t,language} = useWorkerLanguage();
+  const {user}=Route.useRouteContext();
+  useNotificationRealtime(user.id);
   const qc = useQueryClient();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -55,7 +58,7 @@ function WorkerShell() {
       <header className="pt-safe">
         <div className="mx-auto grid max-w-2xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 pb-2 pt-6">
           <KaryaWordmark />
-          <Button variant="ghost" className="min-h-11" onClick={signOut}><LogOut /> {t.signOut}</Button>
+          <div className="flex items-center"><NotificationBell worker language={language}/><Button variant="ghost" size="icon" className="h-11 w-11" aria-label={t.signOut} onClick={signOut}><LogOut /></Button></div>
         </div>
       </header>
       <div className="mx-auto grid max-w-2xl grid-cols-[minmax(0,1fr)_auto] gap-3 px-4 py-3"><WorkerLanguageSelect/><Button asChild variant="outline" className="min-h-11"><Link to="/worker/attendance" aria-label={t.voice}><Mic/></Link></Button></div>

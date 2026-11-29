@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { checkWorkerEmail, claimWorker, openInvitation } from "@/lib/access.functions";
 import { setAppStatus } from "@/lib/app-status";
+import { notifySavedSource } from "@/lib/notifications";
 import { LANGUAGES, type LanguageCode } from "@/lib/karya";
 import { matchRoster, type RosterEntry } from "@/lib/name-match";
 import { KaryaWordmark } from "@/components/karya/logo";
@@ -85,6 +86,7 @@ function JoinPage() {
         return;
       }
       setAppStatus("success", "Welcome");
+      void notifySavedSource("worker",workerId);
       navigate({ to: "/worker", replace: true });
     } catch {
       setAppStatus("error");

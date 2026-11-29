@@ -1,12 +1,7 @@
-import { useState } from "react";
-import { createFileRoute,Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { Bell,ArrowRight } from "lucide-react";
-import { formatINR,projectListQuery,workspaceHead } from "@/lib/karya";
-import { reconciliationInboxQuery } from "@/lib/reconciliation";
-import { ReconciliationNotifications } from "@/components/karya/reconciliation-list";
-import { QuerySection } from "@/components/karya/workspace";
+import { createFileRoute } from "@tanstack/react-router";
+import { workspaceHead } from "@/lib/karya";
+import { notificationQuery } from "@/lib/notifications";
+import { NotificationCentre } from "@/components/karya/notification-centre";
 import { LoadingSkeleton } from "@/components/karya/glass";
-import { Blank,DateText,PageHeading,Pager,RefreshButton,WorkspaceError } from "@/components/karya/workspace";
-export const Route=createFileRoute("/_authenticated/notifications")({head:()=>workspaceHead("Notifications","Project confirmations, clarification requests, pending wages and approaching deadlines."),loader:({context})=>Promise.all([context.queryClient.ensureQueryData(projectListQuery({search:"",status:"attention",page:0})),context.queryClient.ensureQueryData(reconciliationInboxQuery())]),pendingComponent:()=> <LoadingSkeleton/>,errorComponent:WorkspaceError,component:Notifications});
-function Notifications(){const [page,setPage]=useState(0);const {data}=useSuspenseQuery(projectListQuery({search:"",status:"attention",page}));return <div className="space-y-5"><PageHeading title="Notifications" action={<RefreshButton/>}/><QuerySection><ReconciliationNotifications/></QuerySection>{data.rows.length?<ul className="divide-y">{data.rows.map(p=>p.id?<li key={p.id} className="flex gap-3 py-5"><Bell className="mt-1 h-5 w-5 shrink-0 text-primary"/><div className="min-w-0 flex-1 space-y-2"><h2 className="break-words font-bold">{p.name}</h2>{(p.pending_confirmations ?? 0)>0 && <p className="text-sm">{p.pending_confirmations} work records awaiting confirmation</p>}{(p.pending_reconciliation ?? 0)>0 && <p className="text-sm">{p.pending_reconciliation} work records need clarification</p>}{(p.pending_wages ?? 0)>0 && <p className="text-sm">{formatINR(p.pending_wages ?? 0)} confirmed wages outstanding</p>}{p.end_date && p.status!=="completed" && <p className="text-sm text-muted-foreground">Project deadline: <DateText date={p.end_date}/></p>}<Link to="/projects/$projectId" params={{projectId:p.id}} search={{tab:(p.pending_reconciliation ?? 0)>0 || (p.pending_confirmations ?? 0)>0?"reconciliation":"overview"}} className="inline-flex min-h-11 items-center gap-2 text-sm text-primary">Review project <ArrowRight className="h-4 w-4"/></Link></div></li>:null)}</ul>:<Blank>No project alerts right now.</Blank>}<Pager page={page} count={data.count} onChange={setPage}/></div>;}
+import { WorkspaceError } from "@/components/karya/workspace";
+export const Route=createFileRoute("/_authenticated/notifications")({head:()=>workspaceHead("Notifications","Your KARYA saved project, invitation, worker access, reconciliation and payment alerts with read status."),loader:({context})=>context.queryClient.ensureQueryData(notificationQuery()),pendingComponent:LoadingSkeleton,errorComponent:WorkspaceError,component:()=> <NotificationCentre/>});

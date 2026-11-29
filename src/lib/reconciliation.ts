@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { workerReportSchema } from "./karya";
+import { notifySavedSource } from "./notifications";
 
 export const reconciliationStates = ["awaiting_worker_report", "awaiting_supervisor_report", "comparing", "matched", "discrepancy_detected", "awaiting_clarification", "awaiting_confirmation", "confirmed", "disputed", "resolved", "cancelled"] as const;
 const exactNumber = (max: number) => z.union([z.number(), z.string().trim().min(1, "Enter an explicit number")]).transform(Number).pipe(z.number().finite().min(0).max(max).refine(n => Math.abs(n * 100 - Math.round(n * 100)) < 0.000001, "Use up to two decimal places"));
@@ -43,13 +44,13 @@ export const reconciliationRosterQuery = (projectId: string) => queryOptions({qu
 }});
 export async function submitIndependentReport(input: unknown) {
   const report = workerReportSchema.parse(input); const {data, error} = await supabase.rpc("submit_reconciliation_report", {_request_id: report.submission_id, _report: report});
-  if (error) throw failure(error); return z.object({id: z.string(), replayed: z.boolean(), created_at: z.string()}).parse(data);
+  if (error) throw failure(error); const saved=z.object({id: z.string(), replayed: z.boolean(), created_at: z.string()}).parse(data);void notifySavedSource("report",saved.id);return saved;
 }
 export type ReconciliationAction = "clarify" | "correct" | "propose" | "confirm" | "dispute" | "cancel";
 export type ActionInput = {id: string; requestId: string; revision: number; action: ReconciliationAction; payload: {message?: string; reason?: string; values?: WorkValues | Agreement; proposal_version?: number}};
 export async function actOnReconciliation(input: ActionInput) {
   const {data, error} = await supabase.rpc("reconciliation_action", {_id: input.id, _request_id: input.requestId, _expected_revision: input.revision, _action: input.action, _payload: input.payload});
-  if (error) throw failure(error); return z.object({id: z.string(), revision: z.number(), state: z.enum(reconciliationStates), receipt_id: z.string().nullable(), replayed: z.boolean()}).parse(data);
+  if (error) throw failure(error); const saved=z.object({id: z.string(), revision: z.number(), state: z.enum(reconciliationStates), receipt_id: z.string().nullable(), replayed: z.boolean()}).parse(data);void notifySavedSource("reconciliation",saved.id,saved.revision);return saved;
 }
 export function sharedReceiptText(detail: ReconciliationDetail) {
   const r = detail.receipt; if (!r) throw new Error("A shared receipt has not been issued");

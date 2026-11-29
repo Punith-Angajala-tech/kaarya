@@ -28,7 +28,6 @@ export const createCompleteProject = createServerFn({ method: "POST" })
       throw new Error("The project could not be saved. Your details are still here; please try again.");
     }
     const result = z.object({ project_id: z.string().uuid(), invitation_id: z.string().uuid(), expires_at: z.string(), replayed: z.boolean() }).parse(saved);
-    // App email sending is intentionally blocked until an owned sender domain is configured.
-    // Never mark the confirmation as sent based on the project save alone.
-    return { projectId: result.project_id, invitationId: result.invitation_id, expiresAt: result.expires_at, emailStatus: "not_configured" as const };
+    // Notifications and Gmail attempts are separate outcomes; saving is not proof of email delivery.
+    return { projectId: result.project_id, invitationId: result.invitation_id, expiresAt: result.expires_at };
   });

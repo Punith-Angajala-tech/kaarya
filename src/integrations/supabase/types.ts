@@ -14,6 +14,82 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_notifications: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          description: string
+          destination: string
+          id: string
+          kind: string
+          project_id: string
+          project_name: string
+          read_at: string | null
+          recipient_id: string
+          record_id: string
+          source_id: string
+          source_kind: string
+          source_version: string
+          title: string
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          description: string
+          destination: string
+          id?: string
+          kind: string
+          project_id: string
+          project_name: string
+          read_at?: string | null
+          recipient_id: string
+          record_id: string
+          source_id: string
+          source_kind: string
+          source_version?: string
+          title: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          description?: string
+          destination?: string
+          id?: string
+          kind?: string
+          project_id?: string
+          project_name?: string
+          read_at?: string | null
+          recipient_id?: string
+          record_id?: string
+          source_id?: string
+          source_kind?: string
+          source_version?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_notifications_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "finance_project_metrics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_notifications_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project_summaries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_notifications_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       financial_records: {
         Row: {
           amount: number
@@ -961,6 +1037,20 @@ export type Database = {
       }
     }
     Functions: {
+      add_app_notification: {
+        Args: {
+          _description: string
+          _kind: string
+          _project: string
+          _recipient: string
+          _record?: string
+          _source_id: string
+          _source_kind: string
+          _title: string
+          _version: string
+        }
+        Returns: undefined
+      }
       attach_work_reconciliation: {
         Args: { _day: string; _project: string; _worker: string }
         Returns: string

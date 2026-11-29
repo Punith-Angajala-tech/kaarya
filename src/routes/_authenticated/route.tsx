@@ -9,6 +9,7 @@ import { DynamicIsland } from "@/components/karya/dynamic-island";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/hooks/use-theme";
+import { NotificationBell,useNotificationRealtime } from "@/components/karya/notification-centre";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -38,6 +39,7 @@ const SECONDARY = [
 
 function AuthedLayout() {
   const { user } = Route.useRouteContext();
+  useNotificationRealtime(user.id);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -61,6 +63,7 @@ function AuthedLayout() {
       <aside className={cn("glass fixed inset-y-3 left-3 z-30 hidden flex-col rounded-3xl p-3 transition-[width] md:flex", collapsed ? "w-20" : "w-60")}>
         <div className="flex items-center justify-between px-1 py-2">
           {collapsed ? <KaryaMark /> : <KaryaWordmark />}
+          {!collapsed && <NotificationBell/>}
         </div>
         <nav aria-label="Main" className="mt-4 flex flex-col gap-1">
           {[...NAV,...SECONDARY].map((n) => (
@@ -84,6 +87,7 @@ function AuthedLayout() {
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 pb-2 pt-6">
           <KaryaWordmark />
           <div className="flex">
+            <NotificationBell/>
             <Button variant="ghost" size="icon" className="h-11 w-11" onClick={theme.toggle} aria-label={theme.dark ? "Light theme" : "Dark theme"}>
               {theme.dark ? <Sun /> : <Moon />}
             </Button>

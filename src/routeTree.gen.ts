@@ -26,6 +26,7 @@ import { Route as AuthenticatedReconciliationRecordIdRouteImport } from './route
 import { Route as WorkerWorkerIndexRouteImport } from './routes/_worker/worker.index'
 import { Route as WorkerWorkerAttendanceRouteImport } from './routes/_worker/worker.attendance'
 import { Route as WorkerWorkerEarningsRouteImport } from './routes/_worker/worker.earnings'
+import { Route as WorkerWorkerNotificationsRouteImport } from './routes/_worker/worker.notifications'
 import { Route as WorkerWorkerProfileRouteImport } from './routes/_worker/worker.profile'
 import { Route as WorkerWorkerReconciliationRecordIdRouteImport } from './routes/_worker/worker.reconciliation.$recordId'
 
@@ -116,6 +117,12 @@ const WorkerWorkerEarningsRoute = WorkerWorkerEarningsRouteImport.update({
   path: '/worker/earnings',
   getParentRoute: () => WorkerRouteRoute,
 } as any)
+const WorkerWorkerNotificationsRoute =
+  WorkerWorkerNotificationsRouteImport.update({
+    id: '/worker/notifications',
+    path: '/worker/notifications',
+    getParentRoute: () => WorkerRouteRoute,
+  } as any)
 const WorkerWorkerProfileRoute = WorkerWorkerProfileRouteImport.update({
   id: '/worker/profile',
   path: '/worker/profile',
@@ -142,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/reconciliation/$recordId': typeof AuthenticatedReconciliationRecordIdRoute
   '/worker/attendance': typeof WorkerWorkerAttendanceRoute
   '/worker/earnings': typeof WorkerWorkerEarningsRoute
+  '/worker/notifications': typeof WorkerWorkerNotificationsRoute
   '/worker/profile': typeof WorkerWorkerProfileRoute
   '/projects/': typeof AuthenticatedProjectsIndexRoute
   '/worker/': typeof WorkerWorkerIndexRoute
@@ -161,6 +169,7 @@ export interface FileRoutesByTo {
   '/reconciliation/$recordId': typeof AuthenticatedReconciliationRecordIdRoute
   '/worker/attendance': typeof WorkerWorkerAttendanceRoute
   '/worker/earnings': typeof WorkerWorkerEarningsRoute
+  '/worker/notifications': typeof WorkerWorkerNotificationsRoute
   '/worker/profile': typeof WorkerWorkerProfileRoute
   '/projects': typeof AuthenticatedProjectsIndexRoute
   '/worker': typeof WorkerWorkerIndexRoute
@@ -183,6 +192,7 @@ export interface FileRoutesById {
   '/_authenticated/reconciliation/$recordId': typeof AuthenticatedReconciliationRecordIdRoute
   '/_worker/worker/attendance': typeof WorkerWorkerAttendanceRoute
   '/_worker/worker/earnings': typeof WorkerWorkerEarningsRoute
+  '/_worker/worker/notifications': typeof WorkerWorkerNotificationsRoute
   '/_worker/worker/profile': typeof WorkerWorkerProfileRoute
   '/_authenticated/projects/': typeof AuthenticatedProjectsIndexRoute
   '/_worker/worker/': typeof WorkerWorkerIndexRoute
@@ -204,6 +214,7 @@ export interface FileRouteTypes {
     | '/reconciliation/$recordId'
     | '/worker/attendance'
     | '/worker/earnings'
+    | '/worker/notifications'
     | '/worker/profile'
     | '/projects/'
     | '/worker/'
@@ -223,6 +234,7 @@ export interface FileRouteTypes {
     | '/reconciliation/$recordId'
     | '/worker/attendance'
     | '/worker/earnings'
+    | '/worker/notifications'
     | '/worker/profile'
     | '/projects'
     | '/worker'
@@ -244,6 +256,7 @@ export interface FileRouteTypes {
     | '/_authenticated/reconciliation/$recordId'
     | '/_worker/worker/attendance'
     | '/_worker/worker/earnings'
+    | '/_worker/worker/notifications'
     | '/_worker/worker/profile'
     | '/_authenticated/projects/'
     | '/_worker/worker/'
@@ -379,6 +392,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkerWorkerEarningsRouteImport
       parentRoute: typeof WorkerRouteRoute
     }
+    '/_worker/worker/notifications': {
+      id: '/_worker/worker/notifications'
+      path: '/worker/notifications'
+      fullPath: '/worker/notifications'
+      preLoaderRoute: typeof WorkerWorkerNotificationsRouteImport
+      parentRoute: typeof WorkerRouteRoute
+    }
     '/_worker/worker/profile': {
       id: '/_worker/worker/profile'
       path: '/worker/profile'
@@ -427,6 +447,7 @@ const AuthenticatedRouteRouteWithChildren =
 interface WorkerRouteRouteChildren {
   WorkerWorkerAttendanceRoute: typeof WorkerWorkerAttendanceRoute
   WorkerWorkerEarningsRoute: typeof WorkerWorkerEarningsRoute
+  WorkerWorkerNotificationsRoute: typeof WorkerWorkerNotificationsRoute
   WorkerWorkerProfileRoute: typeof WorkerWorkerProfileRoute
   WorkerWorkerIndexRoute: typeof WorkerWorkerIndexRoute
   WorkerWorkerReconciliationRecordIdRoute: typeof WorkerWorkerReconciliationRecordIdRoute
@@ -435,6 +456,7 @@ interface WorkerRouteRouteChildren {
 const WorkerRouteRouteChildren: WorkerRouteRouteChildren = {
   WorkerWorkerAttendanceRoute: WorkerWorkerAttendanceRoute,
   WorkerWorkerEarningsRoute: WorkerWorkerEarningsRoute,
+  WorkerWorkerNotificationsRoute: WorkerWorkerNotificationsRoute,
   WorkerWorkerProfileRoute: WorkerWorkerProfileRoute,
   WorkerWorkerIndexRoute: WorkerWorkerIndexRoute,
   WorkerWorkerReconciliationRecordIdRoute:

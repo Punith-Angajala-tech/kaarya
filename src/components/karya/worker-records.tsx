@@ -10,12 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { getReconciliationDetail, downloadSharedReceipt } from "@/lib/reconciliation";
 import { reconciliationCopy } from "@/lib/reconciliation-copy";
-import { ReconciliationNotifications } from "./reconciliation-list";
+import { NotificationPreview } from "./notification-centre";
 import { Blank, DateText, Pager, Section, QuerySection } from "./workspace";
 
 export function WorkerRefresh() {
  const qc = useQueryClient(); const [busy, setBusy] = useState(false); const {t} = useWorkerLanguage();
- return <Button variant="ghost" size="icon" className="h-11 w-11" aria-label={t.refresh} disabled={busy} onClick={async () => {setBusy(true); try {await Promise.all([qc.invalidateQueries({queryKey: ["worker"]}), qc.invalidateQueries({queryKey: ["reconciliation"]})]);} finally {setBusy(false);}}}><RefreshCw className={busy ? "animate-spin" : ""}/></Button>;
+ return <Button variant="ghost" size="icon" className="h-11 w-11" aria-label={t.refresh} disabled={busy} onClick={async () => {setBusy(true); try {await Promise.all([qc.invalidateQueries({queryKey: ["worker"]}), qc.invalidateQueries({queryKey: ["reconciliation"]}),qc.invalidateQueries({queryKey:["notifications"]})]);} finally {setBusy(false);}}}><RefreshCw className={busy ? "animate-spin" : ""}/></Button>;
 }
 export function WorkerMoneySummary() {
  const {data} = useSuspenseQuery(workerWorkspaceQuery()); const {t} = useWorkerLanguage();
@@ -38,5 +38,5 @@ export function WorkerHistory({kind = "all", compact = false}: {kind?: WorkerHis
 }
 export function WorkerUpdates() {
  const {data} = useSuspenseQuery(workerWorkspaceQuery()); const {t, language} = useWorkerLanguage();
- return <Section title={t.updates} action={<Bell className="h-5 w-5 text-primary"/>}><p className="flex gap-2 text-sm"><CheckCircle2 className="h-5 w-5 shrink-0 text-primary"/>{t.verified}</p>{data.clarification > 0 && <Button asChild variant="outline" className="min-h-11"><Link to="/worker/attendance">{t.clarification}: {data.clarification}</Link></Button>}<QuerySection><ReconciliationNotifications worker language={language}/></QuerySection><WorkerHistory kind="notification" compact/></Section>;
+ return <Section title={t.updates} action={<Bell className="h-5 w-5 text-primary"/>}><p className="flex gap-2 text-sm"><CheckCircle2 className="h-5 w-5 shrink-0 text-primary"/>{t.verified}</p>{data.clarification > 0 && <Button asChild variant="outline" className="min-h-11"><Link to="/worker/attendance">{t.clarification}: {data.clarification}</Link></Button>}<QuerySection><NotificationPreview worker language={language}/></QuerySection></Section>;
 }

@@ -1,4 +1,5 @@
 # KARYA roadmap
+- [ ] Notification centres: owner-only events, unread/read state, role-safe destinations, Gmail alerts and delivery verification
 - [x] Smart money intelligence: authoritative decimal aggregates, cash/obligation separation, project comparisons, trends, pending wages; 101 unit tests and 16 live calculation checks, signed-in record/forecast updates and owner isolation verified
 - [x] Two-sided reconciliation: independent supervisor reports, exact comparisons, versioned corrections, clarifications, two-party confirmation, audited receipts and separate-account verification
 - [x] Multilingual voice assistant: reusable browser speech service, guided field capture, spoken review, explicit confirmation, safe fallbacks and tests

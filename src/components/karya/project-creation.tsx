@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { completeProjectSchema, formatINR } from "@/lib/karya";
 import { createCompleteProject, prepareProjectInvitation } from "@/lib/project-creation.functions";
 import { setAppStatus } from "@/lib/app-status";
+import { deliverSavedInvitations,notifySavedSource } from "@/lib/notifications";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,12 +52,15 @@ export function ProjectCreationDialog() {
       if (!identity.current) identity.current = {requestId: crypto.randomUUID(), token: (await prepare()).token};
       const submission = identity.current;
       const result = await create({data: {requestId: submission.requestId, invitationToken: submission.token, project}});
+      void notifySavedSource("project",result.projectId);
+      void notifySavedSource("invitation",result.invitationId);
+      void deliverSavedInvitations(result.invitationId,submission.token);
       return {...result, link: `${window.location.origin}/join?invite=${encodeURIComponent(submission.token)}`};
     },
     onSuccess: (result) => {
       setSaved(result);
       setAppStatus("success", "Project and roster saved");
-      void Promise.all([qc.invalidateQueries({queryKey: ["workspace"]}), qc.invalidateQueries({queryKey: ["projects"]}), qc.invalidateQueries({queryKey: ["workers"]})]);
+      void Promise.all([qc.invalidateQueries({queryKey: ["workspace"]}), qc.invalidateQueries({queryKey: ["projects"]}), qc.invalidateQueries({queryKey: ["workers"]}),qc.invalidateQueries({queryKey:["notifications"]})]);
     },
     onError: (e: Error) => {setFailure(e.message); setAppStatus("error");},
     onSettled: () => {pending.current = false;},
@@ -102,7 +106,7 @@ export function ProjectCreationDialog() {
   };
   function reset() {setDraft({...initial(), roster: [blankWorker()]}); setStep(0); setPage(0); setSaved(null); setErrors({}); setFailure(""); identity.current = null;}
   return <Dialog open={open} onOpenChange={v => {if (save.isPending) return; if (v && (saved || !draft.roster.length)) reset(); setOpen(v);}}><DialogTrigger asChild><Button className="min-h-11"><Plus/> New project</Button></DialogTrigger><DialogContent className="flex max-h-[92dvh] w-[calc(100%-1rem)] max-w-3xl flex-col gap-4 overflow-hidden rounded-2xl p-4 sm:p-6" aria-describedby={undefined}><DialogHeader><DialogTitle>{saved ? "Project created" : "New project"}</DialogTitle></DialogHeader>
-  {saved ? <div className="space-y-5 overflow-y-auto"><CheckCircle2 className="h-10 w-10 text-primary"/><div><h2 className="break-words text-xl font-bold">{draft.name}</h2><p className="mt-1 text-sm text-muted-foreground">{draft.roster.length} workers registered · {formatINR(Number(draft.daily_wage))}/worker/day</p></div><div className="space-y-2"><Label htmlFor="created-invitation">Invitation link</Label><Input id="created-invitation" readOnly value={saved.link}/><p className="text-sm text-muted-foreground">Expires {new Date(saved.expiresAt).toLocaleString("en-IN")}</p><Button className="min-h-11" onClick={async () => {try {await navigator.clipboard.writeText(saved.link); toast.success("Invitation link copied");} catch {toast.error("Select the invitation link and copy it.");}}}><Copy/> Copy Invitation Link</Button></div><p className="text-sm text-muted-foreground">Project saved. Confirmation email was not sent: sender domain setup is required.</p><Button asChild variant="outline" className="min-h-11"><Link to="/projects/$projectId" params={{projectId: saved.projectId}} search={{tab: "overview"}} onClick={() => setOpen(false)}>Open project <ArrowRight/></Link></Button></div> : <>
+  {saved ? <div className="space-y-5 overflow-y-auto"><CheckCircle2 className="h-10 w-10 text-primary"/><div><h2 className="break-words text-xl font-bold">{draft.name}</h2><p className="mt-1 text-sm text-muted-foreground">{draft.roster.length} workers registered · {formatINR(Number(draft.daily_wage))}/worker/day</p></div><div className="space-y-2"><Label htmlFor="created-invitation">Invitation link</Label><Input id="created-invitation" readOnly value={saved.link}/><p className="text-sm text-muted-foreground">Expires {new Date(saved.expiresAt).toLocaleString("en-IN")}</p><Button className="min-h-11" onClick={async () => {try {await navigator.clipboard.writeText(saved.link); toast.success("Invitation link copied");} catch {toast.error("Select the invitation link and copy it.");}}}><Copy/> Copy Invitation Link</Button></div><p className="text-sm text-muted-foreground">Project saved. Recipient email delivery is unconfirmed.</p><Button asChild variant="outline" className="min-h-11"><Link to="/projects/$projectId" params={{projectId: saved.projectId}} search={{tab: "overview"}} onClick={() => setOpen(false)}>Open project <ArrowRight/></Link></Button></div> : <>
   <ol aria-label="Creation progress" className="grid grid-cols-4 gap-2">{steps.map((title, i) => <li key={title} className="min-w-0"><div className={cn("flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold", i <= step ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")} aria-current={i === step ? "step" : undefined}>{i < step ? <Check className="h-4 w-4"/> : i + 1}</div><p className={cn("mt-1 break-words text-xs", i === step ? "font-semibold" : "text-muted-foreground")}><span className="sm:hidden">{shortSteps[i]}</span><span className="hidden sm:inline">{title}</span></p></li>)}</ol>
   <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col gap-4"><div ref={scrollArea} className="min-h-0 flex-1 overflow-y-auto pr-1"><fieldset disabled={save.isPending} className="space-y-4"><legend className="mb-4 text-lg font-semibold">{steps[step]}</legend>
   {step === 0 && <div className="grid gap-4 sm:grid-cols-2">{projectFields.map(renderField)}</div>}
