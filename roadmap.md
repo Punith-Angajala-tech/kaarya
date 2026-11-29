@@ -1,12 +1,14 @@
 # KARYA roadmap
-- [ ] Notification centres: owner-only events, unread/read state, role-safe destinations, Gmail alerts and delivery verification
+- [x] Notification centres: trusted owner-only events, read/unread controls, role-safe links, live refresh, bounded Gmail alerts and Sent acceptance checks; verified separate worker/supervisor accounts and mobile screens
+- [ ] Invitation email links (waiting for the published KARYA HTTPS address; no preview or localhost links sent)
+- [ ] Exactly-once email and recipient delivery guarantees (Gmail has no atomic idempotent-send or recipient-delivery confirmation; Sent acceptance checks reduce sequential duplicates only)
 - [x] Smart money intelligence: authoritative decimal aggregates, cash/obligation separation, project comparisons, trends, pending wages; 101 unit tests and 16 live calculation checks, signed-in record/forecast updates and owner isolation verified
 - [x] Two-sided reconciliation: independent supervisor reports, exact comparisons, versioned corrections, clarifications, two-party confirmation, audited receipts and separate-account verification
 - [x] Multilingual voice assistant: reusable browser speech service, guided field capture, spoken review, explicit confirmation, safe fallbacks and tests
 - [ ] Real-device microphone/voice checks on mobile Safari and Android browsers (requires physical devices; automated browser recognition was mocked)
 - [x] Worker daily experience: private project summaries, attendance/voice review, earnings, receipts, notifications and safe retries
 - [x] Complete project creation: four-step form, validated roster, atomic save, project wages/roles, idempotency and invitation management
-- [ ] Project confirmation email (blocked by missing sender domain)
+- [x] Project confirmation alerts use the connected Gmail; acceptance is separate from recipient delivery
 - [x] Supervisor email-code sign-in, dashboard, projects, worker registration, project assignment
 - [x] Project invitations (hashed, 7-day expiry, revoke) and worker join flow: invite → spoken/typed name → roster match → registered email → code
 - [x] Worker home and profile

@@ -15,7 +15,7 @@ export const emailProjectInvitations=createServerFn({method:"POST"}).middleware(
  for(const row of roster){if(!row.workers)continue;
   const hash=await sha256Hex(`invite:${data.invitationId}:${row.worker_id}`);const id=`${hash.slice(0,8)}-${hash.slice(8,12)}-4${hash.slice(13,16)}-a${hash.slice(17,20)}-${hash.slice(20,32)}`;
   const body=["KARYA — Every effort deserves recognition",`Hello ${row.workers.full_name},`,`You have been invited to ${invite.projects?.name ?? "your project"}.`,`Open your invitation: ${publicUrl.replace(/\/$/,"")}/join?invite=${encodeURIComponent(data.token)}`,`Expires: ${invite.expires_at}`,"Verify your registered email using the sign-in code. Never share your code. This email contains no sign-in code."].join("\n\n");
-  results.push({workerId:row.worker_id,...await sendNotificationEmail(row.workers.email,"Your project invitation",body,id)});
+  const outcome=await sendNotificationEmail(row.workers.email,"Your project invitation",body,id);results.push({workerId:row.worker_id,...outcome});if(outcome.status==="retry_later" || outcome.status==="not_configured")break;
  }
- return {results,hasMore:roster.length===20,status:"processed" as const,message:"Invitation email attempts processed. Recipient delivery is unconfirmed."};
+ return {results,hasMore:roster.length===20 && !results.some(r=>r.status==="retry_later" || r.status==="not_configured"),status:"processed" as const,message:"Invitation email attempts processed. Recipient delivery is unconfirmed."};
 });

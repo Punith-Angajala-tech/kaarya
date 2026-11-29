@@ -127,6 +127,13 @@
       "when": 1795939293964,
       "tag": "0017_validate_payment_receipts_under_locked_owner_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795939511654,
+      "tag": "0018_preserve_work_report_guard_with_payment_lock",
+      "breakpoints": true
     }
   ]
 }

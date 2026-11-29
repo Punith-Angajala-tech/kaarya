@@ -6,7 +6,8 @@ const idInput=z.object({id:z.string().uuid()});
 export const notificationEmailStatus=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator(v=>idInput.parse(v)).handler(async({data,context})=>{
  const {data:row,error}=await context.supabase.from("app_notifications").select("id").eq("id",data.id).eq("recipient_id",context.userId).maybeSingle();
  if(error || !row)throw new Error("This notification is not yours.");
- const {gmailSentStatus}=await import("./notification-email.server");return gmailSentStatus(row.id);
+ const email=z.string().email().safeParse(context.claims.email);if(!email.success)throw new Error("Your verified email is unavailable.");
+ const {gmailSentStatus}=await import("./notification-email.server");return gmailSentStatus(row.id,email.data);
 });
 export const retryNotificationEmail=createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator(v=>idInput.parse(v)).handler(async({data,context})=>{
  const {data:row,error}=await context.supabase.from("app_notifications").select("*").eq("id",data.id).eq("recipient_id",context.userId).maybeSingle();
@@ -46,7 +47,7 @@ export const dispatchNotificationSource=createServerFn({method:"POST"}).middlewa
   const {data:user,error:userError}=await supabaseAdmin.auth.admin.getUserById(row.recipient_id);
   const address=z.string().email().safeParse(user.user?.email);
   if(userError || !address.success){results.push({id:row.id,status:"failed",message:"Verified recipient email unavailable."});continue;}
-  const outcome=await sendNotificationEmail(address.data,row.title,notificationBody(row),row.id);results.push({id:row.id,...outcome});
+  const outcome=await sendNotificationEmail(address.data,row.title,notificationBody(row),row.id);results.push({id:row.id,...outcome});if(outcome.status==="retry_later" || outcome.status==="not_configured")break;
  }
- return {results,hasMore:rows.length===20};
+ return {results,hasMore:rows.length===20 && !results.some(r=>r.status==="retry_later" || r.status==="not_configured")};
 });

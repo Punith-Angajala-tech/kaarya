@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { markAllNotificationsRead,markNotificationRead,notificationQuery,unreadNotificationsQuery } from "@/lib/notifications";
 import { notificationCopy,notificationTitle } from "@/lib/notification-copy";
 import { notificationEmailStatus,retryNotificationEmail } from "@/lib/notifications.functions";
+import type { EmailOutcome } from "@/lib/notification-email";
 import type { LanguageCode } from "@/lib/karya";
 import type { Tables } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,9 @@ function NotificationItem({row,language,worker}:{row:Tables<"app_notifications">
 }
 function EmailStatus({id,language}:{id:string;language:LanguageCode}){
  const t=notificationCopy[language];const check=useServerFn(notificationEmailStatus);const resend=useServerFn(retryNotificationEmail);
- const status=useMutation({mutationFn:()=>check({data:{id}})});const send=useMutation({mutationFn:()=>resend({data:{id}})});const result=send.data ?? status.data;
- return <div className="space-y-2 pb-3"><p role="status" className="break-words text-xs text-muted-foreground">{result?result.message:t.unknown}</p><div className="flex flex-wrap gap-2"><Button variant="outline" className="min-h-11 whitespace-normal text-xs" disabled={status.isPending || send.isPending} onClick={()=>{send.reset();status.mutate();}}><RefreshCw className="h-4 w-4"/>{t.check}</Button><Button variant="outline" className="min-h-11 whitespace-normal text-xs" disabled={status.isPending || send.isPending || result?.status==="accepted" || result?.status==="already_sent"} onClick={()=>send.mutate()}><Mail className="h-4 w-4"/>{t.resend}</Button></div>{(status.isError || send.isError) && <p role="alert" className="break-words text-xs text-destructive">{status.error?.message ?? send.error?.message}</p>}</div>;
+ const [retryAt,setRetryAt]=useState(0);const [waiting,setWaiting]=useState(false);
+ const defer=(result:EmailOutcome)=>{if(result.retryAfterSeconds)setRetryAt(Date.now()+result.retryAfterSeconds*1000);};
+ useEffect(()=>{if(!retryAt)return;setWaiting(true);const timer=setTimeout(()=>setWaiting(false),Math.max(0,retryAt-Date.now()));return()=>clearTimeout(timer);},[retryAt]);
+ const status=useMutation({mutationFn:()=>check({data:{id}}),onSuccess:defer});const send=useMutation({mutationFn:()=>resend({data:{id}}),onSuccess:defer});const result=send.data ?? status.data;
+ return <div className="space-y-2 pb-3"><p role="status" className="break-words text-xs text-muted-foreground">{result?result.message:t.unknown}</p><div className="flex flex-wrap gap-2"><Button variant="outline" className="min-h-11 whitespace-normal text-xs" disabled={waiting || status.isPending || send.isPending} onClick={()=>{send.reset();status.mutate();}}><RefreshCw className="h-4 w-4"/>{t.check}</Button><Button variant="outline" className="min-h-11 whitespace-normal text-xs" disabled={waiting || status.isPending || send.isPending || result?.status==="accepted" || result?.status==="already_sent"} onClick={()=>send.mutate()}><Mail className="h-4 w-4"/>{t.resend}</Button></div>{(status.isError || send.isError) && <p role="alert" className="break-words text-xs text-destructive">{status.error?.message ?? send.error?.message}</p>}</div>;
 }
