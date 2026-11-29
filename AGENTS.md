@@ -64,4 +64,4 @@ use the editor.
 - Keep the former invitation-email endpoint authenticated but inert for old callers; invitation creation retains copyable links without importing outbound email code.
 - Keep guest screens under /explore with literal sample data and a local unauthenticated context; never import real queries or mutations, so demo navigation cannot access production records.
 
-- Root auth listener and /auth skip backend calls when VITE backend values are absent, because Docker evaluation must start the guest demo without a .env.
+- Skip root/auth backend calls when VITE backend values are absent, so Docker runs the guest demo without .env.
