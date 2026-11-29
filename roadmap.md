@@ -2,9 +2,11 @@
 - [x] PROMPT 11 audit executed and documented: 121 unit tests, separate-account report/receipt/payment flow, security probes, 120 screen-size cases, latency measurements and verified defect fixes
 - [ ] Release acceptance: actual OTP delivery/verification, physical-mobile voice/keyboard and production startup measurements remain unverified
 - [x] Supervisor registration decision: owner chose to retain open self-registration; worker escalation remains prohibited
-- [ ] Worker historical access after removal awaits owner answer; deep scan findings remain active
+- [x] Selected worker-access findings: verified immediate project revocation for reads, history, totals, updates and six agreement actions with separate fresh accounts; immutable supervisor history preserved
+- [x] Share-links-only invitations: Gmail invitation sending disabled including old callers; copied replacement link verified; other Gmail alerts preserved
+- [ ] Selected supervisor-registration scan finding remains active: owner explicitly retained open registration, so it is not falsely marked fixed
 - [x] Notification centres: trusted owner-only events, read/unread controls, role-safe links, live refresh, bounded Gmail alerts and Sent acceptance checks; verified separate worker/supervisor accounts and mobile screens
-- [ ] Invitation email links (waiting for the published KARYA HTTPS address; no preview or localhost links sent)
+- [x] Invitation delivery decision: owner chose copyable links only, not Gmail invitation emails
 - [ ] Exactly-once email and recipient delivery guarantees (Gmail has no atomic idempotent-send or recipient-delivery confirmation; Sent acceptance checks reduce sequential duplicates only)
 - [x] Smart money intelligence: authoritative decimal aggregates, cash/obligation separation, project comparisons, trends, pending wages; 101 unit tests and 16 live calculation checks, signed-in record/forecast updates and owner isolation verified
 - [x] Two-sided reconciliation: independent supervisor reports, exact comparisons, versioned corrections, clarifications, two-party confirmation, audited receipts and separate-account verification

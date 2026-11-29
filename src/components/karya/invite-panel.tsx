@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { createInvitation } from "@/lib/access.functions";
 import { setAppStatus } from "@/lib/app-status";
 import { friendlyError } from "@/lib/karya";
-import { deliverSavedInvitations,notifySavedSource } from "@/lib/notifications";
+import { notifySavedSource } from "@/lib/notifications";
 import { Button } from "@/components/ui/button";
 
 export function InvitePanel({ projectId, active }: { projectId: string; active: boolean }) {
@@ -33,7 +33,6 @@ export function InvitePanel({ projectId, active }: { projectId: string; active: 
       setLink(`${window.location.origin}/join?invite=${encodeURIComponent(res.token)}`);
       setLinkId(res.invitationId);
       void notifySavedSource("invitation",res.invitationId);
-      void deliverSavedInvitations(res.invitationId,res.token);
       void qc.invalidateQueries({queryKey:["notifications"]});
       await qc.invalidateQueries({ queryKey: key });
       setAppStatus("success", "Invitation ready");

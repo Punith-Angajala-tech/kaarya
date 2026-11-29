@@ -2,7 +2,6 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { dispatchNotificationSource } from "./notifications.functions";
 import { toast } from "sonner";
-import { emailProjectInvitations } from "./invitation-email.functions";
 
 export const notificationQuery=(unreadOnly=false,page=0)=>queryOptions({queryKey:["notifications","list",unreadOnly,page],queryFn:async()=>{
  let q=supabase.from("app_notifications").select("*",{count:"exact"}).order("created_at",{ascending:false}).order("id").range(page*20,page*20+19);
@@ -18,8 +17,4 @@ export async function markAllNotificationsRead(){const {error}=await supabase.fr
 export async function notifySavedSource(kind:"project"|"invitation"|"worker"|"financial"|"reconciliation"|"report",id:string,revision?:number){
  try{let page=0;let more=true;let failed=false;while(more){const result=await dispatchNotificationSource({data:{kind,id,page,...revision!==undefined?{revision}:{}}});more=result.hasMore;page++;failed ||=result.results.some(r=>!["accepted","already_sent"].includes(r.status));}if(failed)toast.warning("Record saved. Some email alerts are unconfirmed; check the notification centre.");}
  catch{toast.warning("Record saved. Email alert status is unconfirmed; check the notification centre.");}
-}
-export async function deliverSavedInvitations(invitationId:string,token:string){
- try{let page=0;let more=true;while(more){const result=await emailProjectInvitations({data:{invitationId,token,page}});if(result.status==="not_configured"){toast.warning(result.message);return;}if(result.results.some(r=>!["accepted","already_sent"].includes(r.status)))toast.warning("Some invitation emails are unconfirmed. The invitation link remains available.");more=result.hasMore;page++;}}
- catch{toast.warning("Invitations are saved. Email sending is unconfirmed; you can copy the invitation link.");}
 }

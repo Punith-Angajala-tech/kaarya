@@ -1083,6 +1083,10 @@ export type Database = {
         }
         Returns: Json
       }
+      has_current_worker_assignment: {
+        Args: { _project: string; _worker: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

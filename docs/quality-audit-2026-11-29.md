@@ -64,20 +64,31 @@ Cold profile: 390×844, cache disabled, 80ms network latency, 9Mbps download, 1.
 
 Production startup must be measured after publishing with optimized artifacts before claiming the mobile target.
 
-## Deeper security findings — still active
+## Selected security remediation — 29 November 2026
+
+- Owner confirmed **full worker project-access revocation** and **shareable invitation links only**, while retaining **open supervisor self-registration**.
+- Current assignment checks now gate raw reports, receipts, payments and agreements, plus review detail/list/inbox, worker history and financial totals. Related project notices are hidden after removal. Worker writes lock assignment rows to serialize against removal.
+- Verified with two fresh signed-in accounts and saved independent reports, an INR 500 two-party receipt and INR 200 payment. Removing the worker through the supervisor roster denied all record reads and all six agreement actions. Reloaded worker home excluded the project and earnings; direct review showed access denial. Supervisor report originals, events, receipt and payment totals remained unchanged. Restoring the isolated test assignment restored the same saved records.
+- Invitation email endpoint is authenticated but inert for old callers; creation and replacement no longer invoke it. Actual replacement invitation and clipboard link verified. Other Gmail alerts remain unchanged. No invitation emails were sent during verification.
+- **123 unit/component tests passed** after these changes; current preview reports **build OK**. Basic security re-check found no issues; it does not certify deeper source analysis.
+- Ten selected findings are addressed. The selected critical self-registration finding remains active because the owner explicitly retained that behavior; it is not falsely marked fixed or ignored. No other findings were modified.
+- Fresh test accounts were needed because the earlier audit sessions referred to expired temporary users. New immutable audit work/payment records remain in an isolated test workspace. The retained browser regression is `src/test/audit/worker_removal.py`; it expects external fixture/session files and restores only the test assignment.
+- Checks establish denial for new reads and actions after removal, not erasure of data already viewed, copied or downloaded. Assignment locking was inspected; a simultaneous removal-versus-confirmation stress test was not executed.
+
+## Original deeper security scan
 
 The completed deep scan examined the code saved before this audit's fixes and returned **one critical finding and ten warnings**. No finding was ignored or falsely marked fixed.
 
 - **Critical scan finding: any authenticated non-worker account may self-register as supervisor.** On 29 November 2026 the owner explicitly chose open self-registration, so this existing behavior is retained rather than restricted to approved supervisors. Worker accounts cannot use that endpoint to upgrade themselves, as verified. The finding has not been dismissed: open registration also allows multiple supervisor accounts to share the connected Gmail sending authority, which remains an outbound-email risk.
-- **Nine warnings: worker access after unassignment.** Findings cover own wage payments, reports, receipts, reconciliation reads/listing, and ongoing agreement actions, with some repeated findings for the same policies. Existing behavior preserves a worker's own historical records; changing it could remove evidence of unpaid wages. The owner must choose continued history/action access, read-only history, or full revocation. Policies remain unchanged pending that decision.
-- **Warning: supervisors can address invitations to roster emails they choose.** This is normal invitation behavior but creates abuse risk when combined with open self-registration and a shared Gmail sender. Review who may become a supervisor and who may use outbound email before public release.
+- **Nine warnings: worker access after unassignment.** Addressed by current-assignment checks and verified post-removal read/action denial; original immutable records remain with the supervisor.
+- **Warning: supervisors can address invitations to roster emails they choose.** Addressed by disabling invitation emailing and retaining copyable links only.
 
 ## Not verified / remaining blockers
 
 - Actual supervisor and worker OTP email receipt, successful code verification, code expiration/single use, hosted code length/expiry settings, and brute-force/rate-limit behavior. No brute-force traffic or sign-in emails were generated. Full workflows A and B are therefore **partial**, not completely passed.
 - Physical Safari/Android microphones, real recognition latency, permission denial on real devices, mobile software keyboard, safe-area hardware insets and audio readback availability. Browser recognition was explicitly mocked.
 - Full expired-session handling, long API timeouts, all database/server-error variants, simultaneous reconciliation confirmations, refresh mid-confirmation, and complete back-navigation coverage. Existing unit tests cover some rules but do not substitute for these live cases.
-- Public invitation email links require the published HTTPS KARYA address. Gmail acceptance does not guarantee recipient delivery or atomic exactly-once sends.
+- Invitations are now shared by link only. Other Gmail alerts still require a published HTTPS KARYA address for website links; Gmail acceptance does not guarantee recipient delivery or atomic exactly-once sends.
 - Stable financial retry identity lasts while the form is mounted; a full reload after a lost response is not guaranteed to recover the same submission. Review saved history before starting another entry.
 - Audit-created immutable reports, receipts and financial entries remain in isolated test workspaces, including deliberate pre-fix duplicate expenses and an unresolved earlier work date. They were not silently deleted or rewritten.
 

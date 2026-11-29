@@ -60,3 +60,5 @@ use the editor.
 - Parse pending worker claims as untrusted validated storage and discard malformed values, because a corrupted draft must not block invitation recovery.
 - Keep project finance details outside the lazy chart module and contain chart tooltip overflow, because charts should not block basic figures or widen mobile screens.
 - Audit browser harnesses use isolated fixtures and external session files; never commit tokens or browser sessions, because evidence must not expose credentials.
+- Worker record policies and DTOs use caller-scoped current assignment checks; worker mutations lock the assignment row so removal cannot race a later save or confirmation.
+- Keep the former invitation-email endpoint authenticated but inert for old callers; invitation creation retains copyable links without importing outbound email code.

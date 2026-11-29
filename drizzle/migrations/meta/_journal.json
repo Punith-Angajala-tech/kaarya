@@ -141,6 +141,13 @@
       "when": 1795940157688,
       "tag": "0019_retry_safe_financial_record_submission",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795941535321,
+      "tag": "0020_revoke_removed_worker_project_access",
+      "breakpoints": true
     }
   ]
 }
