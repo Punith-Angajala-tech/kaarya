@@ -20,6 +20,7 @@ Built for the **Scaler × Wispr Flow Hackathon**.
 - [Languages and Wispr Flow](#languages-and-wispr-flow)
 - [Repository structure](#repository-structure)
 - [Local development](#local-development)
+- [Environment variables](#environment-variables)
 - [Docker](#docker)
 - [Testing](#testing)
 - [Continuous integration](#continuous-integration)
@@ -214,6 +215,31 @@ From `src/lib/finance.ts` and the `finance_project_metrics` / `supervisor_financ
 ├── Dockerfile, docker-compose.yml, .dockerignore, .env.example
 └── AGENTS.md, roadmap.md
 ```
+
+## Environment variables
+
+The variable names below match [`.env.example`](.env.example). Copy that file to `.env` only when you need to configure a local connection to the managed backend:
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Required? | Purpose and handling |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | For browser-side backend features | Managed Supabase-compatible backend URL exposed to the browser. |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | For browser-side backend features | Publishable client key. It is designed for browser use; database access must still be protected by backend authorization and RLS. |
+| `VITE_SUPABASE_PROJECT_ID` | For browser-side backend features | Managed backend project identifier. |
+| `SUPABASE_URL` | For server-side backend features | Same managed backend URL for server-side code. |
+| `SUPABASE_PUBLISHABLE_KEY` | For server-side backend features | Publishable client key used by server-side code; this is not a service-role key. |
+| `SUPABASE_PROJECT_ID` | For server-side backend features | Same managed backend project identifier for server-side code. |
+| `KARYA_EMAIL_PROVIDER` | Optional | Selects the notification email provider; the example uses `gmail`. |
+| `GOOGLE_MAIL_API_KEY` | Optional; only for configured Gmail alerts | Server-side credential for the optional Gmail notification integration. Keep it private and never put it in browser code or Git. |
+| `LOVABLE_API_KEY` | Optional; only where the Lovable integration is configured | Server-side integration credential. Keep it private and never put it in browser code or Git. |
+| `KARYA_PUBLIC_URL` | Optional | Public HTTPS origin used when constructing links in notification emails. |
+
+**Fresh-clone / Docker evaluation:** no `.env`, backend credentials or real API keys are needed to start the container, load the landing page, or use the sample-data guest demo at `/explore`. Authentication and persisted application operations require valid managed-backend configuration. Optional Gmail alerts require their separately configured integration credentials.
+
+Use real values only in your private local `.env` or the deployment platform's environment-variable settings. Never commit `.env`, private API keys, service-role keys, database passwords, access tokens, OTPs or worker data. The committed `.env.example` contains placeholders and documents the expected variable names.
 
 ## Local development
 
