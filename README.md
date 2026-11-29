@@ -4,7 +4,7 @@
 
 KARYA is a voice-first work and wage transparency platform for construction workers and supervisors. Each side reports the day's work independently, in Telugu, Hindi, Tamil or English; KARYA compares the two reports, flags differences for clarification, and issues a shared work receipt only after both people confirm the same record.
 
-Built for the **Scaler × Wispr Flow Hackathon (Round 2)**.
+Built for the **Scaler × Wispr Flow Hackathon**.
 
 **Live app:** https://kaarya.lovable.app · **Guest demo (no account):** https://kaarya.lovable.app/explore
 
