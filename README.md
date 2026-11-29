@@ -220,7 +220,7 @@ From `src/lib/finance.ts` and the `finance_project_metrics` / `supervisor_financ
 Prerequisites: [Bun](https://bun.sh) 1.2+ (or Node 22). Managed backend configuration is optional for the landing page and guest demo; authentication and persisted operations require it.
 
 ```bash
-git clone <your-repo-url> karya && cd karya
+git clone <https://github.com/Punith-Angajala-tech/kaarya.git> karya && cd karya
 # optional: cp .env.example .env, then fill in managed backend values
 bun install
 bun run dev                   # http://localhost:8080
