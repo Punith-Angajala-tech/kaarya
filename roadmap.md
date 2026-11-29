@@ -1,4 +1,7 @@
 # KARYA roadmap
+- [ ] Final Git environment hygiene: Lovable blocks .gitignore edits and untracking root .env; local copy preserved
+- [ ] Real Docker build/startup: requires Docker Engine/daemon unavailable in this environment
+- [x] Final Docker compliance: environment variants excluded, template retained, Compose v2.24.0+ and local-only status documented; v2.24.0 configuration parsing without .env and 131 regression tests passed
 - [x] Guest exploration: startup welcome, role selection, isolated supervisor/worker sample screens and blocked real operations; browser verified zero private-data requests
 - [x] Email-code interface: shared numeric entry, 60-second resend cooldown, race-safe verification, paste/backspace and provider-error handling; controlled-response browser checks passed
 - [ ] Code-only authentication emails: blocked on owner configuring a sender domain; no custom templates or provider digit-length settings changed, real delivery and successful OTP sign-in remain unverified

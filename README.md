@@ -216,27 +216,30 @@ From `src/lib/finance.ts` and the `finance_project_metrics` / `supervisor_financ
 
 ## Local development
 
-Prerequisites: [Bun](https://bun.sh) 1.2+ (or Node 22), and the URL + publishable key of a Lovable Cloud backend.
+Prerequisites: [Bun](https://bun.sh) 1.2+ (or Node 22). Managed backend configuration is optional for the landing page and guest demo; authentication and persisted operations require it.
 
 ```bash
 git clone <your-repo-url> karya && cd karya
-cp .env.example .env          # fill in the backend values
+# optional: cp .env.example .env, then fill in managed backend values
 bun install
 bun run dev                   # http://localhost:8080
 ```
 
 Database: the schema is applied on the managed backend from `drizzle/migrations/` in numeric order. To stand up your own backend, run those SQL files in order against an empty Supabase-compatible Postgres project.
 
-Troubleshooting: a blank page usually means missing `VITE_SUPABASE_*` values; sign-in codes are delivered by the backend's auth email service.
+Without backend values, the landing page and `/explore` guest demo still work; sign-in shows a configuration notice. Sign-in codes are delivered by the backend's auth email service.
 
 ## Docker
 
+Prerequisites: **Docker Desktop installed and running**, with **Docker Compose v2.24.0 or newer**. On Linux, Docker Engine with a running daemon and the Compose plugin v2.24.0+ is also supported. Check `docker compose version`; v2.24.0 is the minimum because `env_file.required: false` makes `.env` optional.
+
 ```bash
-docker compose up --build   # works without .env: guest demo at /explore
-# optional: cp .env.example .env and fill in backend values for sign-in and saved records
-# open http://localhost:8080
-docker compose down    # stop and remove the container
+docker compose up --build
 ```
+
+Open **http://localhost:8080** for the landing page or **http://localhost:8080/explore** for the guest demo. Neither requires backend credentials or real API keys. Optionally copy `.env.example` to `.env` and fill in managed backend configuration for authentication and persisted operations. Stop with `docker compose down`.
+
+**Local evaluation only, not production-ready.** Docker startup is **not verified** until `docker compose up --build` actually builds and starts the app successfully. Configuration parsing alone is not a Docker build or startup test; see the verification status in [`docs/deployment.md`](docs/deployment.md).
 
 The image (multi-stage, non-root `bun` user, health check on `/`) runs the web app only. KARYA's database, authentication and sign-in emails are provided by managed Lovable Cloud, so there is deliberately **no local Postgres or Mailpit container** — faking one would not reproduce RLS, RPCs or managed OTP. Data persistence and migrations are therefore handled by the backend, not Docker volumes. See [`docs/deployment.md`](docs/deployment.md).
 

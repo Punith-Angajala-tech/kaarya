@@ -8,8 +8,9 @@ dist-ssr
 .git
 .lovable
 *.log
-.env.local
+.env
+.env.*
+!.env.example
 *.local
 test-results
 playwright-report
-.env

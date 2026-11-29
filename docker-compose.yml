@@ -1,4 +1,6 @@
 # Starts the KARYA web app on http://localhost:8080.
+# Requires Docker Compose v2.24.0+ for optional env_file.required: false.
+# Local evaluation only; not a production deployment.
 # Data, sign-in codes and server functions are provided by the managed Lovable Cloud backend
 # when .env is present. Without .env the app still starts and the guest demo (/explore) works;
 # sign-in and saved records then show a "backend not configured" notice. No local database.
