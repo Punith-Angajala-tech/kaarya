@@ -290,8 +290,5 @@ Known limitation: supervisor registration is open by owner choice. See [`docs/se
 
 KARYA targets the Scaler × Wispr Flow Hackathon. Its differentiator is **two-sided reporting**: neither party's word is the record until both confirm the same values. Judges can evaluate it at `/explore` without an account, or sign up with an email address to try the real supervisor and worker flows.
 
-## Credits and licence
 
-Built by the KARYA team with [Lovable](https://lovable.dev).
 
-**Licence: not yet selected.** Until the owner chooses one, all rights are reserved.
