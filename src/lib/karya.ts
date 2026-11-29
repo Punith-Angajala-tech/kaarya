@@ -87,6 +87,7 @@ export const moneyInput = z.union([z.literal(""), z.coerce.number().finite().min
 export const projectDetailsSchema = projectSchema.extend({
   end_date: z.string(), budget: moneyInput, projected_wage_cost: moneyInput,
   projected_other_cost: moneyInput, expected_revenue: moneyInput,
+  expected_working_days: z.union([z.literal(""), z.coerce.number().int().min(1).max(3660)]).transform(v => v === "" ? null : v).optional(),
 }).refine(v => !v.start_date || !v.end_date || v.end_date >= v.start_date, {message: "End date cannot be before start date", path: ["end_date"]});
 const requiredNumber = (label: string, min: number, max: number) => z.union([z.number(), z.string().trim().min(1, `${label} is required`)]).transform(Number).pipe(z.number().finite().min(min, `${label} must be at least ${min}`).max(max, `${label} must be no more than ${max}`));
 export const projectRosterWorkerSchema = z.object({
@@ -146,6 +147,17 @@ export const totalsQuery = () => queryOptions({queryKey: ["workspace", "totals"]
   const {data, error} = await supabase.rpc("supervisor_totals");
   if(error) throw new Error(friendlyError(error));
   return totalsSchema.parse(data);
+}});
+const financialAmount = z.number().nullable();
+const financeAmountsSchema = z.object({budget:financialAmount,projected_wages:financialAmount,earned:financialAmount,paid:financialAmount,other_expense:financialAmount,revenue:financialAmount,expenses:financialAmount,pending:financialAmount,projected_result:financialAmount,actual_result:financialAmount});
+export const financeProjectSchema = financeAmountsSchema.extend({id:z.string().uuid(),name:z.string(),status:z.string(),expected_working_days:z.number().nullable(),forecast_source:z.string(),projected_other_cost:financialAmount,expected_revenue:financialAmount,worker_count:z.number(),receipt_count:z.number(),pending_confirmations:z.number(),pending_reconciliation:z.number(),utilisation:financialAmount});
+export const financeResponseSchema = z.object({totals:financeAmountsSchema.extend({project_count:z.number(),budget_count:z.number(),forecast_count:z.number(),projected_count:z.number(),actual_count:z.number()}),projects:z.array(financeProjectSchema),trends:z.array(z.object({month:z.string(),revenue:financialAmount,paid:financialAmount,expenses:financialAmount,earned:financialAmount}))});
+export type FinanceSummary = z.infer<typeof financeResponseSchema>["totals"];
+export type FinanceProject = z.infer<typeof financeProjectSchema>;
+export const financeQuery = (projectId="",page=0) => queryOptions({queryKey:["workspace","finance",projectId,page],queryFn:async()=>{
+  const {data,error}=await supabase.rpc("supervisor_finance",{...projectId?{_project_id:projectId}:{},_page:page});
+  if(error) throw new Error(friendlyError(error));
+  return financeResponseSchema.parse(data);
 }});
 export const activityQuery = (projectId = "", page = 0) => queryOptions({queryKey: ["workspace", "activity", projectId, page], queryFn: async () => {
   let q = supabase.from("project_activity").select("*, projects(name)", {count: "exact"}).order("created_at", {ascending:false}).order("id");

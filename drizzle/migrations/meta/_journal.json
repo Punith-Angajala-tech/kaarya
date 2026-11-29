@@ -99,6 +99,13 @@
       "when": 1795855939020,
       "tag": "0013_qualify_reconciliation_audit_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795937980689,
+      "tag": "0014_supervisor_money_intelligence",
+      "breakpoints": true
     }
   ]
 }

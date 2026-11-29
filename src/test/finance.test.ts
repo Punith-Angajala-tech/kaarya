@@ -12,4 +12,6 @@ describe("Recorded financial figures",()=>{
  it("deducts wage payments from confirmed earnings",()=>expect(remainingWages(500,200)).toBe(300));
  it("distinguishes a deliberately recorded zero from an empty amount",()=>{expect(moneyInput.parse("")).toBeNull();expect(moneyInput.parse("0")).toBe(0);});
  it("rejects an end date before a start date",()=>expect(projectDetailsSchema.safeParse({name:"Site",location:"",start_date:"2026-11-28",end_date:"2026-11-27",budget:"",projected_wage_cost:"",projected_other_cost:"",expected_revenue:""}).success).toBe(false));
+ it("keeps unspecified working days unknown",()=>expect(projectDetailsSchema.parse({name:"Site",location:"",start_date:"",end_date:"",budget:"",projected_wage_cost:"",projected_other_cost:"",expected_revenue:"",expected_working_days:""}).expected_working_days).toBeNull());
+ it("requires a positive whole number of expected working days",()=>{const input={name:"Site",location:"",start_date:"",end_date:"",budget:"",projected_wage_cost:"",projected_other_cost:"",expected_revenue:""};expect(projectDetailsSchema.safeParse({...input,expected_working_days:0}).success).toBe(false);expect(projectDetailsSchema.safeParse({...input,expected_working_days:2.5}).success).toBe(false);expect(projectDetailsSchema.parse({...input,expected_working_days:10}).expected_working_days).toBe(10);});
 });

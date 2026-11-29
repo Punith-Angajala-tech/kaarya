@@ -56,6 +56,13 @@ export type Database = {
             foreignKeyName: "financial_records_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
+            referencedRelation: "finance_project_metrics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financial_records_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
             referencedRelation: "project_summaries"
             referencedColumns: ["id"]
           },
@@ -129,6 +136,13 @@ export type Database = {
             foreignKeyName: "invitations_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
+            referencedRelation: "finance_project_metrics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invitations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
             referencedRelation: "project_summaries"
             referencedColumns: ["id"]
           },
@@ -164,6 +178,13 @@ export type Database = {
           supervisor_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "project_activity_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "finance_project_metrics"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "project_activity_project_id_fkey"
             columns: ["project_id"]
@@ -210,6 +231,13 @@ export type Database = {
             foreignKeyName: "project_workers_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
+            referencedRelation: "finance_project_metrics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_workers_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
             referencedRelation: "project_summaries"
             referencedColumns: ["id"]
           },
@@ -249,6 +277,7 @@ export type Database = {
           description: string | null
           end_date: string | null
           expected_revenue: number | null
+          expected_working_days: number | null
           id: string
           instructions: string | null
           location: string
@@ -274,6 +303,7 @@ export type Database = {
           description?: string | null
           end_date?: string | null
           expected_revenue?: number | null
+          expected_working_days?: number | null
           id?: string
           instructions?: string | null
           location?: string
@@ -299,6 +329,7 @@ export type Database = {
           description?: string | null
           end_date?: string | null
           expected_revenue?: number | null
+          expected_working_days?: number | null
           id?: string
           instructions?: string | null
           location?: string
@@ -481,6 +512,13 @@ export type Database = {
             foreignKeyName: "reconciliations_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
+            referencedRelation: "finance_project_metrics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reconciliations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
             referencedRelation: "project_summaries"
             referencedColumns: ["id"]
           },
@@ -643,6 +681,13 @@ export type Database = {
             foreignKeyName: "work_receipts_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
+            referencedRelation: "finance_project_metrics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_receipts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
             referencedRelation: "project_summaries"
             referencedColumns: ["id"]
           },
@@ -744,6 +789,13 @@ export type Database = {
             foreignKeyName: "work_reports_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
+            referencedRelation: "finance_project_metrics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_reports_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
             referencedRelation: "project_summaries"
             referencedColumns: ["id"]
           },
@@ -811,6 +863,34 @@ export type Database = {
       }
     }
     Views: {
+      finance_project_metrics: {
+        Row: {
+          actual_result: number | null
+          budget: number | null
+          earned: number | null
+          expected_revenue: number | null
+          expected_working_days: number | null
+          expenses: number | null
+          forecast_source: string | null
+          id: string | null
+          name: string | null
+          other_expense: number | null
+          paid: number | null
+          pending: number | null
+          pending_confirmations: number | null
+          pending_reconciliation: number | null
+          projected_other_cost: number | null
+          projected_result: number | null
+          projected_wages: number | null
+          receipt_count: number | null
+          revenue: number | null
+          status: string | null
+          supervisor_id: string | null
+          utilisation: number | null
+          worker_count: number | null
+        }
+        Relationships: []
+      }
       project_summaries: {
         Row: {
           actual_result: number | null
@@ -893,6 +973,19 @@ export type Database = {
         Args: { _project: Json; _request_id: string; _token_hash: string }
         Returns: Json
       }
+      finance_calculate: {
+        Args: {
+          budget: number
+          earned: number
+          expected_revenue: number
+          other_expense: number
+          paid: number
+          projected_other: number
+          projected_wages: number
+          revenue: number
+        }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -968,6 +1061,10 @@ export type Database = {
           _work_date: string
           _worker_id: string
         }
+        Returns: Json
+      }
+      supervisor_finance: {
+        Args: { _page?: number; _project_id?: string }
         Returns: Json
       }
       supervisor_totals: { Args: never; Returns: Json }

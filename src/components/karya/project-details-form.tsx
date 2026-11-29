@@ -9,14 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-const fields=[{key:"name",label:"Project name",type:"text"},{key:"location",label:"Site location",type:"text"},{key:"start_date",label:"Start date",type:"date"},{key:"end_date",label:"End date",type:"date"},{key:"budget",label:"Project budget (₹)",type:"number"},{key:"projected_wage_cost",label:"Projected wage cost (₹)",type:"number"},{key:"projected_other_cost",label:"Projected other costs (₹)",type:"number"},{key:"expected_revenue",label:"Expected revenue (₹)",type:"number"}] as const;
+const fields=[{key:"name",label:"Project name",type:"text"},{key:"location",label:"Site location",type:"text"},{key:"start_date",label:"Start date",type:"date"},{key:"end_date",label:"End date",type:"date"},{key:"budget",label:"Project budget (₹)",type:"number"},{key:"expected_working_days",label:"Expected working days",type:"number"},{key:"projected_wage_cost",label:"Wage forecast when days are unknown (₹)",type:"number"},{key:"projected_other_cost",label:"Projected other costs (₹)",type:"number"},{key:"expected_revenue",label:"Expected revenue (₹)",type:"number"}] as const;
 export function ProjectDetailsForm({project}:{project?:Tables<"projects">}) {
  const [open,setOpen]=useState(false);const [error,setError]=useState(""); const qc=useQueryClient();
  const initial=()=>Object.fromEntries(fields.map(f=>[f.key,String(project?.[f.key] ?? "")])) as Record<(typeof fields)[number]["key"],string>;
  const [form,setForm]=useState(initial);
  const save=useMutation({mutationFn:async()=>{
   const parsed=projectDetailsSchema.safeParse(form);if(!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Check project details");
-  const values={...parsed.data,start_date:parsed.data.start_date || null,end_date:parsed.data.end_date || null};
+  const values={...parsed.data,expected_working_days:parsed.data.expected_working_days ?? null,start_date:parsed.data.start_date || null,end_date:parsed.data.end_date || null};
   const res=project?await supabase.from("projects").update(values).eq("id",project.id):await supabase.from("projects").insert(values);
   if(res.error) throw new Error(friendlyError(res.error));
  },onSuccess:async()=>{await Promise.all([qc.invalidateQueries({queryKey:["workspace"]}),qc.invalidateQueries({queryKey:["projects"]})]);setAppStatus("success",project?"Project updated":"Project created");setOpen(false);},onError:(e:Error)=>{setAppStatus("error");setError(e.message);}});

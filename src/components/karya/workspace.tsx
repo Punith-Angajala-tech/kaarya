@@ -3,8 +3,8 @@ import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-route
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Building2, CalendarDays, ChevronRight, RefreshCw, Search } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
-import { activityQuery, formatINR, PAGE_SIZE, projectListQuery, workerListQuery } from "@/lib/karya";
-import { actualResult, projectedResult } from "@/lib/finance";
+import { activityQuery, financeQuery, formatINR, PAGE_SIZE, projectListQuery, workerListQuery } from "@/lib/karya";
+import { FinanceMetricGrid } from "./finance-metrics";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -22,17 +22,12 @@ export function Blank({children}:{children:ReactNode}) {return <div className="b
 export function Section({title,children,action}:{title:string;children:ReactNode;action?:ReactNode}) {
  return <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-display text-lg font-bold">{title}</h2>{action}</div>{children}</section>;
 }
-export function Metric({label,value,note}:{label:string;value:number|null;note?:string|undefined}) {
- return <div className="glass min-w-0 rounded-2xl p-4"><p className="text-xs font-medium text-muted-foreground">{label}</p><p className={`mt-2 break-all font-display text-xl font-extrabold ${value !== null && value<0 ? "text-destructive" : ""}`}>{value===null ? <span className="text-base font-medium text-muted-foreground">Not recorded</span>:formatINR(value)}</p>{note && <p className="mt-1 text-xs text-muted-foreground">{note}</p>}</div>;
+export function Metric({label,value,note,missing="Awaiting records"}:{label:string;value:number|null;note?:string|undefined;missing?:string}) {
+ return <div className="glass min-w-0 rounded-2xl p-4"><p className="text-xs font-medium text-muted-foreground">{label}</p><p className={`mt-2 break-words font-display text-xl font-extrabold ${value !== null && value<0 ? "text-destructive" : ""}`}>{value===null ? <span className="text-base font-medium text-muted-foreground">{missing}</span>:formatINR(value)}</p>{note && <p className="mt-1 text-xs text-muted-foreground">{note}</p>}</div>;
 }
 export function FinancialMetrics({p}:{p:Tables<"project_summaries">}) {
- return <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-  <Metric label="Project budget" value={p.budget}/><Metric label="Projected wage cost" value={p.projected_wage_cost}/><Metric label="Projected other costs" value={p.projected_other_cost}/>
-  <Metric label="Expected revenue" value={p.expected_revenue}/><Metric label="Actual wage expense" value={p.actual_wage_expense} note="Confirmed earned wages"/><Metric label="Pending wages" value={p.pending_wages}/>
-  <Metric label="Recorded revenue" value={p.revenue}/><Metric label="Other recorded expenses" value={p.other_expense}/>
-  <Metric label="Projected profit / loss" value={projectedResult(p.expected_revenue,p.projected_wage_cost,p.projected_other_cost)}/>
-  <Metric label="Actual profit / loss" value={actualResult(p.revenue,p.actual_wage_expense,p.other_expense)} note="Based on recorded revenue and expenses"/>
- </div>;
+ const {data}=useSuspenseQuery(financeQuery(p.id ?? ""));
+ return <FinanceMetricGrid totals={data.totals}/>;
 }
 export function DateText({date}:{date:string|null}) {return <>{date ? new Date(`${date.slice(0,10)}T12:00:00`).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}) : "Not set"}</>;}
 export function StatusSelect({value,onChange,options,label}:{value:string;onChange:(v:string)=>void;options:{value:string;label:string}[];label:string}) {
