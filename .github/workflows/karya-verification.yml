@@ -1,0 +1,87 @@
+name: KARYA verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: karya-verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Tests and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+      SUPABASE_URL: https://example.supabase.co
+      SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.2.0"
+
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run unit tests
+        run: bun run test
+
+      - name: Build production bundle
+        run: bun run build
+
+  docker-smoke-test:
+    name: Docker Compose without .env
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Remove tracked local environment file
+        run: rm -f .env
+
+      - name: Verify template remains available
+        run: test -f .env.example
+
+      - name: Validate Compose configuration without .env
+        run: docker compose config --quiet
+
+      - name: Build and start the application
+        run: docker compose up --build -d
+
+      - name: Wait for the app and check main screen
+        shell: bash
+        run: |
+          ready=0
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent --show-error http://127.0.0.1:8080/ >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            docker compose ps
+            docker compose logs --no-color
+            exit 1
+          fi
+
+      - name: Check guest demo route
+        run: curl --fail --silent --show-error http://127.0.0.1:8080/explore >/dev/null
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down --remove-orphans
