@@ -100,6 +100,7 @@ export type Database = {
           project_id: string
           receipt_id: string | null
           recorded_on: string
+          submission_id: string | null
           supervisor_id: string
           worker_id: string | null
         }
@@ -112,6 +113,7 @@ export type Database = {
           project_id: string
           receipt_id?: string | null
           recorded_on: string
+          submission_id?: string | null
           supervisor_id?: string
           worker_id?: string | null
         }
@@ -124,6 +126,7 @@ export type Database = {
           project_id?: string
           receipt_id?: string | null
           recorded_on?: string
+          submission_id?: string | null
           supervisor_id?: string
           worker_id?: string | null
         }
@@ -1050,6 +1053,10 @@ export type Database = {
           _version: string
         }
         Returns: undefined
+      }
+      append_financial_record: {
+        Args: { _project_id: string; _record: Json; _request_id: string }
+        Returns: Json
       }
       attach_work_reconciliation: {
         Args: { _day: string; _project: string; _worker: string }

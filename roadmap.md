@@ -1,4 +1,7 @@
 # KARYA roadmap
+- [x] PROMPT 11 audit executed and documented: 121 unit tests, separate-account report/receipt/payment flow, security probes, 120 screen-size cases, latency measurements and verified defect fixes
+- [ ] Release acceptance: actual OTP delivery/verification, physical-mobile voice/keyboard and production startup measurements remain unverified
+- [ ] Security policy decisions: supervisor approval and worker historical access after removal await owner answers; deep scan findings remain active
 - [x] Notification centres: trusted owner-only events, read/unread controls, role-safe links, live refresh, bounded Gmail alerts and Sent acceptance checks; verified separate worker/supervisor accounts and mobile screens
 - [ ] Invitation email links (waiting for the published KARYA HTTPS address; no preview or localhost links sent)
 - [ ] Exactly-once email and recipient delivery guarantees (Gmail has no atomic idempotent-send or recipient-delivery confirmation; Sent acceptance checks reduce sequential duplicates only)

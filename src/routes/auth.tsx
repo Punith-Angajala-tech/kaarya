@@ -123,9 +123,9 @@ function AuthPage() {
               </p>
               <div className="space-y-2">
                 <Label htmlFor="code">Code</Label>
-                <InputOTP id="code" maxLength={6} value={code} onChange={setCode} autoComplete="one-time-code" inputMode="numeric" containerClassName="justify-center">
-                  <InputOTPGroup>
-                    {[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} className="h-12 w-11 text-lg" />)}
+                <InputOTP id="code" maxLength={6} value={code} onChange={setCode} autoComplete="one-time-code" inputMode="numeric" containerClassName="w-full justify-center">
+                  <InputOTPGroup className="w-full">
+                    {[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} className="h-12 min-w-0 flex-1 text-lg" />)}
                   </InputOTPGroup>
                 </InputOTP>
               </div>

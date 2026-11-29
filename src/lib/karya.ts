@@ -131,8 +131,8 @@ export const projectInvitationStatusQuery = (projectId: string) => queryOptions(
 }});
 export const financialSchema = z.object({
   kind: z.enum(["revenue", "expense", "wage_payment"]),
-  amount: z.coerce.number().finite().positive("Enter an amount greater than zero").max(999999999999),
-  recorded_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date"),
+  amount: z.coerce.number().finite().positive("Enter an amount greater than zero").max(999999999999).refine(v=>Math.abs(v*100-Math.round(v*100))<0.000001,"Use up to two decimal places"),
+  recorded_on: z.string().date("Choose a valid date"),
   description: z.string().trim().min(2, "Add a description").max(500),
 });
 const totalsSchema = z.object({

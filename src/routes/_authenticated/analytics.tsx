@@ -1,14 +1,15 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { defaultRecordFilters,financeQuery,workspaceHead,type RecordFilters } from "@/lib/karya";
 import { FinancialRecordsPaged } from "@/components/karya/records";
 import { FinanceMetricGrid } from "@/components/karya/finance-metrics";
-import { FinanceCharts, FinanceProjectDetails } from "@/components/karya/finance-charts";
+import { FinanceProjectDetails } from "@/components/karya/finance-project-details";
 import { Blank,PageHeading,Pager,ProjectPicker,QuerySection,RefreshButton,Section,StatusSelect,WorkspaceError } from "@/components/karya/workspace";
 import { LoadingSkeleton } from "@/components/karya/glass";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+const FinanceCharts=lazy(()=>import("@/components/karya/finance-charts").then(m=>({default:m.FinanceCharts})));
 export const Route=createFileRoute("/_authenticated/analytics")({head:()=>workspaceHead("Financial analytics","Recorded cash expenses, confirmed wage obligations, budget utilisation and project forecasts for your KARYA workspace."),loader:({context})=>context.queryClient.ensureQueryData(financeQuery()),pendingComponent:()=> <LoadingSkeleton/>,errorComponent:WorkspaceError,component:Analytics});
 function Analytics(){
  const [f,setF]=useState<RecordFilters>(defaultRecordFilters);
@@ -18,5 +19,5 @@ function Analytics(){
 }
 function FinancialOverview({projectId,page,onPage}:{projectId:string;page:number;onPage:(page:number)=>void}){
  const {data}=useSuspenseQuery(financeQuery(projectId,page));
- return <div className="space-y-7"><FinanceMetricGrid totals={data.totals}/><Section title={projectId?"Project financial position":`Project comparisons · ${data.totals.project_count} projects`}>{data.projects.length?<FinanceProjectDetails projects={data.projects}/>:<Blank>No projects recorded.</Blank>}{!projectId && data.totals.project_count>20 && <Pager page={page} count={data.totals.project_count} onChange={onPage}/>}</Section><FinanceCharts projects={data.projects} trends={data.trends}/></div>;
+ return <div className="space-y-7"><FinanceMetricGrid totals={data.totals}/><Section title={projectId?"Project financial position":`Project comparisons · ${data.totals.project_count} projects`}>{data.projects.length?<FinanceProjectDetails projects={data.projects}/>:<Blank>No projects recorded.</Blank>}{!projectId && data.totals.project_count>20 && <Pager page={page} count={data.totals.project_count} onChange={onPage}/>}</Section><Suspense fallback={<LoadingSkeleton/>}><FinanceCharts projects={data.projects} trends={data.trends}/></Suspense></div>;
 }

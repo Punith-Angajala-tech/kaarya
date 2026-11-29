@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { checkWorkerEmail, claimWorker, openInvitation } from "@/lib/access.functions";
 import { setAppStatus } from "@/lib/app-status";
 import { notifySavedSource } from "@/lib/notifications";
+import { parsePendingClaim } from "@/lib/join-state";
 import { LANGUAGES, type LanguageCode } from "@/lib/karya";
 import { matchRoster, type RosterEntry } from "@/lib/name-match";
 import { KaryaWordmark } from "@/components/karya/logo";
@@ -111,11 +112,12 @@ function JoinPage() {
 
   useEffect(() => {
     (async () => {
-      const pending = sessionStorage.getItem(PENDING);
+      const raw = sessionStorage.getItem(PENDING);
+      const pending = parsePendingClaim(raw);
+      if(raw && !pending)sessionStorage.removeItem(PENDING);
       const { data } = await supabase.auth.getSession();
       if (data.session && pending) {
-        const p = JSON.parse(pending) as { token: string; workerId: string };
-        return doClaim(p.token, p.workerId);
+        return doClaim(pending.token, pending.workerId);
       }
       if (invite) { setLinkInput(invite); void validate(invite); }
     })();
@@ -233,8 +235,8 @@ function JoinPage() {
           {step === "code" && (
             <form className="space-y-4" onSubmit={submitCode} noValidate>
               <p className="text-sm text-muted-foreground">Enter the code sent to <span className="font-medium text-foreground">{email}</span>.</p>
-              <InputOTP maxLength={6} value={code} onChange={setCode} inputMode="numeric" autoComplete="one-time-code" containerClassName="justify-center" aria-label="Code">
-                <InputOTPGroup>{[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} className="h-12 w-11 text-lg" />)}</InputOTPGroup>
+              <InputOTP maxLength={6} value={code} onChange={setCode} inputMode="numeric" autoComplete="one-time-code" containerClassName="w-full justify-center" aria-label="Code">
+                <InputOTPGroup className="w-full">{[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} className="h-12 min-w-0 flex-1 text-lg" />)}</InputOTPGroup>
               </InputOTP>
               <Button type="submit" className="min-h-11 w-full" disabled={busy}>{busy && <Loader2 className="animate-spin" />} Verify and join</Button>
             </form>

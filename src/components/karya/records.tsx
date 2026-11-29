@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Download, Plus } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { defaultRecordFilters, financialRecordsQuery, financialSchema, formatINR, friendlyError, receiptsQuery, reportsQuery, workStatusQuery, type RecordFilters } from "@/lib/karya";
+import { defaultRecordFilters, financialRecordsQuery, financialSchema, formatINR, receiptsQuery, reportsQuery, workStatusQuery, type RecordFilters } from "@/lib/karya";
 import { getReconciliationDetail, downloadSharedReceipt } from "@/lib/reconciliation";
 import { remainingWages } from "@/lib/finance";
 import { setAppStatus } from "@/lib/app-status";
 import { notifySavedSource } from "@/lib/notifications";
+import { saveFinancialSubmission } from "@/lib/financial-records";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,16 +14,17 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Blank, DateText, Pager, QuerySection, StatusSelect } from "./workspace";
 export function FinancialRecordForm({projectId}:{projectId:string}) {
+ const submission=useRef<string|null>(null);
  const [open,setOpen]=useState(false);const [kind,setKind]=useState("revenue");const [amount,setAmount]=useState("");const [date,setDate]=useState(new Date().toLocaleDateString("en-CA"));const [description,setDescription]=useState("");const [receipt,setReceipt]=useState<{id:string;worker_id:string;remaining:number}|null>(null);const [error,setError]=useState("");const qc=useQueryClient();
  const save=useMutation({mutationFn:async()=>{
   const parsed=financialSchema.safeParse({kind,amount,recorded_on:date,description});if(!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Check record");
   if(kind==="wage_payment" && !receipt) throw new Error("Choose a confirmed work receipt");
   if(kind==="wage_payment" && receipt && parsed.data.amount>receipt.remaining) throw new Error("Amount exceeds outstanding wages on this receipt");
-  const {data:saved,error:err}=await supabase.from("financial_records").insert({...parsed.data,project_id:projectId,receipt_id:kind==="wage_payment"?receipt?.id ?? null:null,worker_id:kind==="wage_payment"?receipt?.worker_id ?? null:null}).select("id").single();
-  if(err) throw new Error(friendlyError(err));
-  if(saved)void notifySavedSource("financial",saved.id);
- },onSuccess:async()=>{await qc.invalidateQueries({queryKey:["workspace"]});setAppStatus("success","Financial record saved");setOpen(false);setAmount("");setDescription("");setReceipt(null);},onError:(e:Error)=>{setError(e.message);setAppStatus("error");}});
- return <Dialog open={open} onOpenChange={v=>{setOpen(v);setError("");}}><DialogTrigger asChild><Button className="min-h-11"><Plus/>Add financial record</Button></DialogTrigger><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Record project finances</DialogTitle></DialogHeader><form className="space-y-4" onSubmit={e=>{e.preventDefault();if(!save.isPending){setError("");save.mutate();}}}><StatusSelect value={kind} label="Record type" onChange={v=>{setKind(v);setReceipt(null);}} options={[{value:"revenue",label:"Revenue received"},{value:"expense",label:"Non-wage expense"},{value:"wage_payment",label:"Wage payment"}]}/>{kind==="wage_payment" && <QuerySection><ReceiptPicker projectId={projectId} selectedId={receipt?.id ?? ""} onChange={setReceipt}/></QuerySection>}<div className="space-y-2"><Label htmlFor="finance-amount">Amount (₹)</Label><Input id="finance-amount" className="min-h-11" type="number" min="0.01" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)}/></div><div className="space-y-2"><Label htmlFor="finance-date">Recorded date</Label><Input id="finance-date" className="min-h-11" type="date" value={date} onChange={e=>setDate(e.target.value)}/></div><div className="space-y-2"><Label htmlFor="finance-description">Description / payment reference</Label><Input id="finance-description" className="min-h-11" value={description} onChange={e=>setDescription(e.target.value)}/></div>{error && <p role="alert" className="text-sm text-destructive">{error}</p>}<Button type="submit" className="min-h-11 w-full" disabled={save.isPending}>{save.isPending?"Saving…":"Save record"}</Button></form></DialogContent></Dialog>;
+  submission.current??=crypto.randomUUID();
+  const saved=await saveFinancialSubmission({requestId:submission.current,projectId,record:{...parsed.data,receipt_id:kind==="wage_payment"?receipt?.id ?? null:null,worker_id:kind==="wage_payment"?receipt?.worker_id ?? null:null}});
+  void notifySavedSource("financial",saved.id);
+ },onSuccess:async()=>{await qc.invalidateQueries({queryKey:["workspace"]});setAppStatus("success","Financial record saved");setOpen(false);setAmount("");setDescription("");setReceipt(null);submission.current=null;},onError:(e:Error)=>{setError(e.message);setAppStatus("error");}});
+ return <Dialog open={open} onOpenChange={v=>{if(save.isPending)return;if(v)submission.current=null;setOpen(v);setError("");}}><DialogTrigger asChild><Button className="min-h-11"><Plus/>Add financial record</Button></DialogTrigger><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Record project finances</DialogTitle></DialogHeader><form className="space-y-4" onSubmit={e=>{e.preventDefault();if(!save.isPending){setError("");save.mutate();}}}><fieldset className="space-y-4" disabled={save.isPending}><StatusSelect value={kind} label="Record type" onChange={v=>{setKind(v);setReceipt(null);}} options={[{value:"revenue",label:"Revenue received"},{value:"expense",label:"Non-wage expense"},{value:"wage_payment",label:"Wage payment"}]}/>{kind==="wage_payment" && <QuerySection><ReceiptPicker projectId={projectId} selectedId={receipt?.id ?? ""} onChange={setReceipt}/></QuerySection>}<div className="space-y-2"><Label htmlFor="finance-amount">Amount (₹)</Label><Input id="finance-amount" className="min-h-11" type="number" min="0.01" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)}/></div><div className="space-y-2"><Label htmlFor="finance-date">Recorded date</Label><Input id="finance-date" className="min-h-11" type="date" value={date} onChange={e=>setDate(e.target.value)}/></div><div className="space-y-2"><Label htmlFor="finance-description">Description / payment reference</Label><Input id="finance-description" className="min-h-11" value={description} onChange={e=>setDescription(e.target.value)}/></div><Button type="submit" className="min-h-11 w-full" disabled={save.isPending}>{save.isPending?"Saving…":"Save record"}</Button></fieldset>{error && <p role="alert" className="text-sm text-destructive">{error}</p>}</form></DialogContent></Dialog>;
 }
 function ReceiptPicker({projectId,selectedId,onChange}:{projectId:string;selectedId:string;onChange:(r:{id:string;worker_id:string;remaining:number})=>void}) {
  const [page,setPage]=useState(0);const {data}=useSuspenseQuery(receiptsQuery({...defaultRecordFilters,projectId,page}));
